@@ -13,7 +13,7 @@ export default defineConfig({
     },
   },
   vite: {
-    cacheDir: 'node_modules/.vite-toolbox-preview27',
+    cacheDir: 'node_modules/.vite-toolbox-preview30',
     plugins: [tailwindcss()],
   },
 });

@@ -27,6 +27,9 @@ const tools = [
   { id: 'cron', name: 'Cron 表达式生成', category: '时间', description: '按常用周期生成标准五段 Cron 表达式。', badge: '*/' },
   { id: 'sql-in', name: 'SQL IN 条件生成', category: '格式化', description: '将多行或逗号分隔值转为 SQL IN 列表。', badge: 'IN' },
   { id: 'http-test', name: 'HTTP 测试', category: '测试', description: '发送 HTTP 请求并查看状态、响应头与响应体。', badge: 'API' },
+  { id: 'aes', name: 'AES-GCM 加解密', category: '安全', description: '使用口令在本地加密或解密文本。', badge: 'AES' },
+  { id: 'rsa', name: 'RSA-OAEP 加解密', category: '安全', description: '生成 RSA 密钥并加解密短文本。', badge: 'RSA' },
+  { id: 'hmac', name: 'HMAC 签名验签', category: '安全', description: '使用共享密钥生成或验证消息签名。', badge: 'MAC' },
 ] as const;
 
 const categories = ['全部', ...new Set(tools.map((tool) => tool.category))];
@@ -315,6 +318,34 @@ const categories = ['全部', ...new Set(tools.map((tool) => tool.category))];
         <div class="actions"><button type="button" data-copy="http-test-response-headers">复制响应头</button><button type="button" data-copy="http-test-response-body">复制响应体</button></div>
         <p class="status" data-http-test-status>等待发送请求；GET 和 HEAD 不发送请求体</p>
       </article>
+
+      <article class="tool-panel" data-panel="aes" hidden>
+        <header><div><p>安全</p><h2>AES-GCM 加解密</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="warning-note"><strong>重要</strong><span>口令无法找回。每次加密都会生成随机盐和 IV；请妥善保存口令及完整密文。</span></div>
+        <div class="field-grid compact"><div><label for="aes-password">加密口令（至少 8 个字符）</label><input id="aes-password" type="password" minlength="8" autocomplete="new-password" placeholder="输入不会离开浏览器的口令" /></div></div>
+        <div class="field-grid"><div><label for="aes-plain">明文</label><textarea id="aes-plain" rows="9" placeholder="输入需要加密的 UTF-8 文本"></textarea></div><div><label for="aes-cipher">密文包（Base64）</label><textarea id="aes-cipher" rows="9" placeholder="v1.盐.IV.密文"></textarea></div></div>
+        <div class="actions"><button class="primary" type="button" data-aes-encrypt>加密</button><button type="button" data-aes-decrypt>解密</button><button type="button" data-copy="aes-cipher">复制密文</button><button type="button" data-clear="aes-plain">清空明文</button></div>
+        <p class="status" data-aes-status>AES-256-GCM；口令通过 PBKDF2-SHA-256 派生，迭代 210,000 次</p>
+      </article>
+
+      <article class="tool-panel" data-panel="rsa" hidden>
+        <header><div><p>安全</p><h2>RSA-OAEP 加解密</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="warning-note"><strong>重要</strong><span>私钥只保留在当前页面内存，刷新即丢失。RSA 仅适合短文本，不适合直接加密大文件或长内容。</span></div>
+        <div class="actions"><button class="primary" type="button" data-rsa-generate>生成 2048 位密钥对</button><button type="button" data-copy="rsa-public-key">复制公钥</button><button type="button" data-copy="rsa-private-key">复制私钥</button></div>
+        <div class="field-grid"><div><label for="rsa-public-key">公钥（SPKI PEM）</label><textarea id="rsa-public-key" rows="9" readonly></textarea></div><div><label for="rsa-private-key">私钥（PKCS#8 PEM）</label><textarea id="rsa-private-key" rows="9" readonly></textarea></div></div>
+        <div class="field-grid"><div><label for="rsa-plain">短文本明文</label><textarea id="rsa-plain" rows="6" placeholder="建议不超过 190 字节"></textarea></div><div><label for="rsa-cipher">密文（Base64）</label><textarea id="rsa-cipher" rows="6"></textarea></div></div>
+        <div class="actions"><button class="primary" type="button" data-rsa-encrypt>使用公钥加密</button><button type="button" data-rsa-decrypt>使用私钥解密</button><button type="button" data-copy="rsa-cipher">复制密文</button></div>
+        <p class="status" data-rsa-status>RSA-OAEP + SHA-256；生成密钥后才能加解密</p>
+      </article>
+
+      <article class="tool-panel" data-panel="hmac" hidden>
+        <header><div><p>安全</p><h2>HMAC 签名验签</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="warning-note"><strong>说明</strong><span>HMAC 用于验证消息完整性和共享密钥持有者身份，不是加密，无法隐藏消息内容。</span></div>
+        <div class="field-grid"><div><label for="hmac-secret">共享密钥</label><textarea id="hmac-secret" rows="5" placeholder="输入共享密钥"></textarea></div><div><label for="hmac-message">消息</label><textarea id="hmac-message" rows="5" placeholder="输入需要签名或验证的消息"></textarea></div></div>
+        <label for="hmac-signature">签名（Base64）</label><textarea id="hmac-signature" rows="4" placeholder="生成后可复制，或粘贴待验证签名"></textarea>
+        <div class="actions"><button class="primary" type="button" data-hmac-sign>生成签名</button><button type="button" data-hmac-verify>验证签名</button><button type="button" data-copy="hmac-signature">复制签名</button></div>
+        <p class="status" data-hmac-status>使用 HMAC-SHA-256；密钥和消息仅在浏览器内处理</p>
+      </article>
     </section>
   </div>
 </div>
@@ -427,6 +458,23 @@ const categories = ['全部', ...new Set(tools.map((tool) => tool.category))];
     const decodeBase64 = (value: string): string => {
       const binary = atob(value.trim());
       return new TextDecoder().decode(Uint8Array.from(binary, (character) => character.charCodeAt(0)));
+    };
+    const bytesToBase64 = (value: ArrayBuffer | Uint8Array): string => {
+      const bytes = value instanceof Uint8Array ? value : new Uint8Array(value);
+      let binary = '';
+      bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+      return btoa(binary);
+    };
+    const base64ToBytes = (value: string): Uint8Array<ArrayBuffer> => {
+      const normalized = value.trim().replace(/\s+/g, '');
+      const binary = atob(normalized);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+      return bytes;
+    };
+    const exportPem = (buffer: ArrayBuffer, label: string): string => {
+      const content = bytesToBase64(buffer).match(/.{1,64}/g)?.join('\n') ?? '';
+      return `-----BEGIN ${label}-----\n${content}\n-----END ${label}-----`;
     };
     root.querySelector('[data-base64-encode]')?.addEventListener('click', () => {
       if (!base64Input) return;
@@ -984,6 +1032,119 @@ const categories = ['全部', ...new Set(tools.map((tool) => tool.category))];
         httpTestTimedOut = false;
         setHttpRequestState(false);
       }
+    });
+
+    const aesPassword = root.querySelector<HTMLInputElement>('#aes-password');
+    const aesPlain = root.querySelector<HTMLTextAreaElement>('#aes-plain');
+    const aesCipher = root.querySelector<HTMLTextAreaElement>('#aes-cipher');
+    const deriveAesKey = async (password: string, salt: Uint8Array<ArrayBuffer>): Promise<CryptoKey> => {
+      const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 210000, hash: 'SHA-256' },
+        material,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt'],
+      );
+    };
+    root.querySelector('[data-aes-encrypt]')?.addEventListener('click', async () => {
+      if (!aesPassword || !aesPlain || !aesCipher) return;
+      if (aesPassword.value.length < 8) { setStatus('[data-aes-status]', '口令至少需要 8 个字符', true); return; }
+      if (!aesPlain.value) { setStatus('[data-aes-status]', '请输入需要加密的明文', true); return; }
+      try {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveAesKey(aesPassword.value, salt);
+        const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(aesPlain.value));
+        aesCipher.value = ['v1', bytesToBase64(salt), bytesToBase64(iv), bytesToBase64(encrypted)].join('.');
+        setStatus('[data-aes-status]', '加密完成；请同时妥善保存口令和完整密文');
+      } catch { aesCipher.value = ''; setStatus('[data-aes-status]', '当前浏览器无法完成 AES-GCM 加密', true); }
+    });
+    root.querySelector('[data-aes-decrypt]')?.addEventListener('click', async () => {
+      if (!aesPassword || !aesPlain || !aesCipher) return;
+      if (aesPassword.value.length < 8) { setStatus('[data-aes-status]', '口令至少需要 8 个字符', true); return; }
+      try {
+        const [version, saltText, ivText, cipherText, ...extra] = aesCipher.value.trim().split('.');
+        if (version !== 'v1' || !saltText || !ivText || !cipherText || extra.length > 0) throw new Error('密文包格式无效');
+        const salt = base64ToBytes(saltText);
+        const iv = base64ToBytes(ivText);
+        if (salt.byteLength !== 16 || iv.byteLength !== 12) throw new Error('密文包参数无效');
+        const key = await deriveAesKey(aesPassword.value, salt);
+        const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, base64ToBytes(cipherText));
+        aesPlain.value = new TextDecoder('utf-8', { fatal: true }).decode(decrypted);
+        setStatus('[data-aes-status]', '解密并完成完整性校验');
+      } catch (error) {
+        aesPlain.value = '';
+        setStatus('[data-aes-status]', error instanceof Error && error.message.includes('格式') ? error.message : '解密失败：口令错误、密文损坏或格式无效', true);
+      }
+    });
+
+    const rsaPublicKey = root.querySelector<HTMLTextAreaElement>('#rsa-public-key');
+    const rsaPrivateKey = root.querySelector<HTMLTextAreaElement>('#rsa-private-key');
+    const rsaPlain = root.querySelector<HTMLTextAreaElement>('#rsa-plain');
+    const rsaCipher = root.querySelector<HTMLTextAreaElement>('#rsa-cipher');
+    let rsaKeyPair: CryptoKeyPair | null = null;
+    root.querySelector('[data-rsa-generate]')?.addEventListener('click', async () => {
+      if (!rsaPublicKey || !rsaPrivateKey) return;
+      try {
+        rsaKeyPair = await crypto.subtle.generateKey(
+          { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+          true,
+          ['encrypt', 'decrypt'],
+        );
+        const [publicBuffer, privateBuffer] = await Promise.all([
+          crypto.subtle.exportKey('spki', rsaKeyPair.publicKey),
+          crypto.subtle.exportKey('pkcs8', rsaKeyPair.privateKey),
+        ]);
+        rsaPublicKey.value = exportPem(publicBuffer, 'PUBLIC KEY');
+        rsaPrivateKey.value = exportPem(privateBuffer, 'PRIVATE KEY');
+        setStatus('[data-rsa-status]', '2048 位 RSA 密钥对生成完成；刷新页面后内存密钥将丢失');
+      } catch { rsaKeyPair = null; setStatus('[data-rsa-status]', '当前浏览器无法生成 RSA 密钥对', true); }
+    });
+    root.querySelector('[data-rsa-encrypt]')?.addEventListener('click', async () => {
+      if (!rsaPlain || !rsaCipher) return;
+      if (!rsaKeyPair) { setStatus('[data-rsa-status]', '请先生成 RSA 密钥对', true); return; }
+      const plainBytes = new TextEncoder().encode(rsaPlain.value);
+      if (plainBytes.byteLength === 0 || plainBytes.byteLength > 190) { setStatus('[data-rsa-status]', 'RSA-OAEP 明文需为 1–190 字节', true); return; }
+      try {
+        rsaCipher.value = bytesToBase64(await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, rsaKeyPair.publicKey, plainBytes));
+        setStatus('[data-rsa-status]', '公钥加密完成');
+      } catch { rsaCipher.value = ''; setStatus('[data-rsa-status]', 'RSA 加密失败', true); }
+    });
+    root.querySelector('[data-rsa-decrypt]')?.addEventListener('click', async () => {
+      if (!rsaPlain || !rsaCipher) return;
+      if (!rsaKeyPair) { setStatus('[data-rsa-status]', '请先生成 RSA 密钥对', true); return; }
+      try {
+        const decrypted = await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, rsaKeyPair.privateKey, base64ToBytes(rsaCipher.value));
+        rsaPlain.value = new TextDecoder('utf-8', { fatal: true }).decode(decrypted);
+        setStatus('[data-rsa-status]', '私钥解密完成');
+      } catch { rsaPlain.value = ''; setStatus('[data-rsa-status]', 'RSA 解密失败：密文无效或不属于当前密钥对', true); }
+    });
+
+    const hmacSecret = root.querySelector<HTMLTextAreaElement>('#hmac-secret');
+    const hmacMessage = root.querySelector<HTMLTextAreaElement>('#hmac-message');
+    const hmacSignature = root.querySelector<HTMLTextAreaElement>('#hmac-signature');
+    const importHmacKey = (usages: KeyUsage[]): Promise<CryptoKey> => {
+      if (!hmacSecret?.value) return Promise.reject(new Error('请输入共享密钥'));
+      return crypto.subtle.importKey('raw', new TextEncoder().encode(hmacSecret.value), { name: 'HMAC', hash: 'SHA-256' }, false, usages);
+    };
+    root.querySelector('[data-hmac-sign]')?.addEventListener('click', async () => {
+      if (!hmacMessage || !hmacSignature) return;
+      try {
+        const key = await importHmacKey(['sign']);
+        hmacSignature.value = bytesToBase64(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(hmacMessage.value)));
+        setStatus('[data-hmac-status]', 'HMAC-SHA-256 签名生成完成');
+      } catch (error) { hmacSignature.value = ''; setStatus('[data-hmac-status]', error instanceof Error ? error.message : '签名生成失败', true); }
+    });
+    root.querySelector('[data-hmac-verify]')?.addEventListener('click', async () => {
+      if (!hmacMessage || !hmacSignature) return;
+      try {
+        const key = await importHmacKey(['verify']);
+        const signature = base64ToBytes(hmacSignature.value);
+        if (signature.byteLength !== 32) throw new Error('HMAC-SHA-256 签名必须为 32 字节 Base64');
+        const valid = await crypto.subtle.verify('HMAC', key, signature, new TextEncoder().encode(hmacMessage.value));
+        setStatus('[data-hmac-status]', valid ? '签名有效：消息与共享密钥匹配' : '签名无效：消息、密钥或签名不匹配', !valid);
+      } catch (error) { setStatus('[data-hmac-status]', error instanceof Error ? error.message : '签名格式无效', true); }
     });
   }
 </script>
