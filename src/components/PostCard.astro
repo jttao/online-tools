@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props { post: CollectionEntry<'blog'>; }
+const { post } = Astro.props;
+const date = post.data.publishedAt.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<article>
+  <div class="meta"><time datetime={post.data.publishedAt.toISOString()}>{date}</time><span>{post.data.tags.join(' · ')}</span></div>
+  <h2><a href={`/blog/${post.id}/`}>{post.data.title}</a></h2>
+  <p>{post.data.description}</p>
+  <a class="read" href={`/blog/${post.id}/`} aria-label={`阅读《${post.data.title}》`}>阅读全文 <span aria-hidden="true">→</span></a>
+</article>
+
+<style>
+  article { padding-block: 1.75rem; border-top: 0.0625rem solid var(--color-border); }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; color: var(--color-muted); font-family: var(--font-mono); font-size: 0.78rem; }
+  h2 { margin: 0.65rem 0 0.5rem; font-size: clamp(1.35rem, 3vw, 1.85rem); line-height: 1.35; }
+  h2 a:hover { color: var(--color-accent); }
+  p { margin: 0 0 1rem; color: var(--color-muted); }
+  .read { min-height: 2.75rem; display: inline-flex; align-items: center; gap: 0.45rem; color: var(--color-accent); font-family: var(--font-mono); font-size: 0.85rem; }
+</style>

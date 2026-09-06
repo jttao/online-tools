@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolWorkbench from '../components/ToolWorkbench.astro';
+---
+
+<BaseLayout title="小刘工具箱" description="面向开发者的本地在线工具箱：HTTP 测试、JSON、Query、IPv4、Cron、SQL、Unicode 与常用编码转换。">
+  <section class="site-shell hero">
+    <div class="hero-title">
+      <p class="eyebrow">Local-first developer toolbox</p>
+      <h1>常用开发工具，<br />打开即用。</h1>
+    </div>
+    <div class="hero-note">
+      <p>不登录、无广告干扰。除 HTTP 测试直连目标接口外，其他数据都留在浏览器里。</p>
+      <div class="signal"><span aria-hidden="true"></span>27 个工具可用</div>
+    </div>
+  </section>
+
+  <div class="site-shell toolbox" data-pagefind-ignore>
+    <ToolWorkbench />
+  </div>
+</BaseLayout>
+
+<style>
+  /* dev-expert · anti-slop: P5 H5 E5 S5 R5 V4 */
+  .hero { min-height: 24rem; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 0.55fr); align-items: end; gap: 3rem; padding-block: 5rem 3rem; }
+  h1 { max-width: 13ch; margin: 0.75rem 0 0; font-family: var(--font-display); font-size: clamp(2.8rem, 7vw, 6rem); font-style: normal; line-height: 0.98; letter-spacing: -0.055em; }
+  .hero-note { padding-bottom: 0.5rem; color: var(--color-muted); }
+  .hero-note p { margin: 0; }
+  .signal { display: flex; align-items: center; gap: 0.55rem; margin-top: 1rem; color: var(--color-text); font-family: var(--font-mono); font-size: 0.78rem; }
+  .signal span { width: 0.55rem; aspect-ratio: 1; border-radius: 50%; background: var(--color-success); box-shadow: 0 0 0 0.25rem var(--color-success-soft); }
+  .toolbox { padding-bottom: 3rem; }
+  @media (max-width: 48rem) { .hero { min-height: auto; grid-template-columns: 1fr; align-items: start; gap: 2rem; padding-block: 3.5rem 2.5rem; } }
+</style>

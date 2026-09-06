@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = await getCollection('blog', ({ data }) => !data.draft);
+const counts = new Map<string, number>();
+for (const post of posts) for (const tag of post.data.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+const tags = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+---
+
+<BaseLayout title="标签" description="按技术主题浏览文章。">
+  <section class="site-shell page">
+    <p class="eyebrow">Topics</p><h1>标签</h1>
+    <div class="tags">
+      {tags.map(([tag, count], index) => (
+        <a href={`/tags/${encodeURIComponent(tag.toLowerCase())}/`}>
+          <span>{String(index + 1).padStart(2, '0')}</span><strong>{tag}</strong><small>{count} 篇文章</small>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page { padding-block: 5rem; }
+  h1 { margin: 0.5rem 0 2.5rem; font-size: clamp(2.6rem, 7vw, 5rem); letter-spacing: -0.05em; }
+  .tags { border-top: 0.0625rem solid var(--color-border); }
+  .tags a { min-height: 5rem; display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; align-items: center; gap: 1rem; border-bottom: 0.0625rem solid var(--color-border); }
+  .tags a:hover strong { color: var(--color-accent); }
+  span, small { color: var(--color-muted); font-family: var(--font-mono); font-size: 0.78rem; }
+  strong { font-size: 1.2rem; }
+</style>

@@ -1,0 +1,32 @@
+---
+title: "为什么技术博客适合使用 Astro"
+description: "从内容模型、页面性能和渐进式交互三个角度理解 Astro 的优势。"
+publishedAt: 2026-09-04
+tags: ["Astro", "Architecture"]
+---
+
+Astro 的定位不是“另一个 SPA 框架”，而是一个面向内容网站的 Web 框架。它默认把页面构建为 HTML，只在真正需要交互的位置发送 JavaScript。
+
+## 内容是项目的一等公民
+
+Content Collections 能为 Markdown Frontmatter 提供类型校验。标题、日期、标签等字段在构建阶段就能发现错误，而不是等页面上线后才暴露问题。
+
+```ts
+const blog = defineCollection({
+  schema: z.object({
+    title: z.string(),
+    publishedAt: z.coerce.date(),
+    tags: z.array(z.string()),
+  }),
+});
+```
+
+## Islands 保持页面轻量
+
+一篇文章通常只有搜索框、评论区或小型 Demo 需要交互。Astro Islands 允许这些组件独立加载，其余区域保持为静态 HTML。
+
+> 对博客而言，最好的 JavaScript 往往是没有发送给用户的 JavaScript。
+
+## 什么时候不选 Astro
+
+如果网站的核心是复杂状态流、实时协作或高度交互的工作台，Next.js、Nuxt 或 SvelteKit 通常更自然。技术选型应该服从内容和交互的比例，而不是框架热度。

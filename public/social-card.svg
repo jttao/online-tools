@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">小刘工具箱</title>
+  <desc id="desc">面向开发者的本地优先在线工具箱</desc>
+  <rect width="1200" height="630" fill="#15171c"/>
+  <path d="M90 100H1110M90 530H1110" stroke="#333842" stroke-width="2"/>
+  <text x="90" y="190" fill="#69c7f0" font-family="monospace" font-size="30">&lt;/&gt; LOCAL-FIRST DEVELOPER TOOLBOX</text>
+  <text x="90" y="330" fill="#edf0f5" font-family="Arial, sans-serif" font-size="78" font-weight="700">小刘工具箱</text>
+  <text x="90" y="420" fill="#a6acb8" font-family="Arial, sans-serif" font-size="34">HTTP · JSON · Query · IPv4 · Cron · SQL · TypeScript</text>
+</svg>

@@ -1,0 +1,1109 @@
+---
+const tools = [
+  { id: 'json', name: 'JSON 格式化', category: '格式化', description: '格式化、压缩并校验 JSON 数据。', badge: '{ }' },
+  { id: 'timestamp', name: '时间戳转换', category: '时间', description: '时间戳与本地日期时间双向转换。', badge: 'T' },
+  { id: 'base64', name: 'Base64 编解码', category: '编码', description: '支持中文文本的 Base64 编码与解码。', badge: '64' },
+  { id: 'url', name: 'URL 编解码', category: '编码', description: '安全处理 URL 参数和特殊字符。', badge: '%' },
+  { id: 'uuid', name: 'UUID 生成器', category: '生成', description: '批量生成标准 UUID v4。', badge: 'ID' },
+  { id: 'password', name: '密码生成器', category: '生成', description: '按长度和字符规则生成安全随机密码。', badge: '**' },
+  { id: 'hash', name: '哈希计算', category: '安全', description: '计算文本的 SHA-256、SHA-384 或 SHA-512。', badge: '#' },
+  { id: 'jwt', name: 'JWT 解析', category: '安全', description: '在本地查看 JWT Header 与 Payload。', badge: 'JWT' },
+  { id: 'regex', name: '正则测试', category: '测试', description: '测试 JavaScript 正则并查看匹配结果。', badge: '.*' },
+  { id: 'radix', name: '进制转换', category: '转换', description: '在二、八、十、十六进制之间转换整数。', badge: '16' },
+  { id: 'color', name: '颜色转换', category: '转换', description: 'HEX 与 RGB 颜色格式双向转换。', badge: 'RGB' },
+  { id: 'bytes', name: '数据容量换算', category: '转换', description: '在 B、KB、MB、GB、TB 之间换算。', badge: 'MB' },
+  { id: 'url-parts', name: 'URL 解析', category: '网络', description: '拆解 URL 的协议、主机、路径和参数。', badge: '://' },
+  { id: 'html-entities', name: 'HTML 实体编解码', category: '编码', description: '安全转换 HTML 特殊字符与实体。', badge: '&;' },
+  { id: 'unicode', name: 'Unicode 编解码', category: '编码', description: '文本与 Unicode 转义序列相互转换。', badge: 'U+' },
+  { id: 'css-unit', name: 'CSS 单位换算', category: '转换', description: '按根字号换算 px、rem 与 em。', badge: 'rem' },
+  { id: 'http-status', name: 'HTTP 状态码查询', category: '网络', description: '快速查询常见 HTTP 状态码含义。', badge: '200' },
+  { id: 'chmod', name: 'Unix 权限计算器', category: '安全', description: '在 rwx 权限与八进制之间转换。', badge: '755' },
+  { id: 'diff', name: '文本差异对比', category: '文本', description: '逐行比较两段文本并标出差异。', badge: '±' },
+  { id: 'text', name: '文本统计', category: '文本', description: '统计字符、字数、行数与字节数。', badge: 'Aa' },
+  { id: 'case', name: '大小写转换', category: '文本', description: '转换为驼峰、短横线、下划线等格式。', badge: 'aA' },
+  { id: 'json-types', name: 'JSON 转 TypeScript', category: '格式化', description: '根据 JSON 数据生成 TypeScript 类型。', badge: 'TS' },
+  { id: 'query-string', name: '查询参数转换', category: '网络', description: 'Query String 与 JSON 对象双向转换。', badge: '?=' },
+  { id: 'ipv4', name: 'IPv4 转换', category: '网络', description: 'IPv4 地址与 32 位无符号整数互转。', badge: 'IP' },
+  { id: 'cron', name: 'Cron 表达式生成', category: '时间', description: '按常用周期生成标准五段 Cron 表达式。', badge: '*/' },
+  { id: 'sql-in', name: 'SQL IN 条件生成', category: '格式化', description: '将多行或逗号分隔值转为 SQL IN 列表。', badge: 'IN' },
+  { id: 'http-test', name: 'HTTP 测试', category: '测试', description: '发送 HTTP 请求并查看状态、响应头与响应体。', badge: 'API' },
+] as const;
+
+const categories = ['全部', ...new Set(tools.map((tool) => tool.category))];
+---
+
+<div class="workbench" data-workbench>
+  <aside class="sidebar" aria-label="工具分类">
+    <div class="sidebar-heading">
+      <span>工具分类</span>
+      <strong>{tools.length}</strong>
+    </div>
+    <div class="category-list">
+      {categories.map((category, index) => (
+        <button class:list={['category-button', { active: index === 0 }]} type="button" data-category={category}>
+          <span>{category}</span>
+          <small>{category === '全部' ? tools.length : tools.filter((tool) => tool.category === category).length}</small>
+        </button>
+      ))}
+    </div>
+    <div class="privacy-note">
+      <strong>隐私说明</strong>
+      <p>除 HTTP 测试会直连目标接口外，其他工具均仅在浏览器中计算。</p>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <div class="finder">
+      <label for="tool-search">查找工具</label>
+      <div class="search-field">
+        <span aria-hidden="true">⌕</span>
+        <input id="tool-search" type="search" placeholder="搜索名称、用途或分类…" autocomplete="off" data-tool-search />
+        <kbd>Ctrl K</kbd>
+      </div>
+    </div>
+
+    <section class="tool-catalogue" aria-labelledby="catalogue-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Developer utilities</p>
+          <h2 id="catalogue-title">选择一个工具</h2>
+        </div>
+        <p data-result-count>显示 {tools.length} 个工具</p>
+      </div>
+      <div class="tool-grid" data-tool-grid>
+        {tools.map((tool) => (
+          <button class="tool-card" type="button" data-tool={tool.id} data-category-name={tool.category} data-search={`${tool.name} ${tool.description} ${tool.category}`}>
+            <span class="tool-badge" aria-hidden="true">{tool.badge}</span>
+            <span class="tool-copy">
+              <strong>{tool.name}</strong>
+              <small>{tool.description}</small>
+            </span>
+            <span class="tool-arrow" aria-hidden="true">↗</span>
+          </button>
+        ))}
+      </div>
+      <p class="empty-state" data-empty hidden>没有匹配的工具，请换个关键词。</p>
+    </section>
+
+    <section class="tool-stage" aria-live="polite">
+      <div class="stage-empty" data-stage-empty>
+        <span>⌁</span>
+        <div><strong>工具工作区</strong><p>从上方选择工具即可开始；HTTP 测试之外的操作均在本地完成。</p></div>
+      </div>
+
+      <article class="tool-panel" data-panel="json" hidden>
+        <header><div><p>格式化</p><h2>JSON 格式化</h2></div><button type="button" data-close>关闭</button></header>
+        <label for="json-input">输入 JSON</label>
+        <textarea id="json-input" rows="10" placeholder='{"hello":"world"}'></textarea>
+        <div class="actions"><button class="primary" type="button" data-json-format>格式化</button><button type="button" data-json-minify>压缩</button><button type="button" data-clear="json-input">清空</button></div>
+        <p class="status" data-json-status>等待输入</p>
+      </article>
+
+      <article class="tool-panel" data-panel="timestamp" hidden>
+        <header><div><p>时间</p><h2>时间戳转换</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="field-grid">
+          <div><label for="timestamp-input">Unix 时间戳（秒或毫秒）</label><input id="timestamp-input" inputmode="numeric" placeholder="例如 1760000000" /></div>
+          <div><label for="datetime-input">本地日期时间</label><input id="datetime-input" type="datetime-local" /></div>
+        </div>
+        <div class="actions"><button class="primary" type="button" data-timestamp-to-date>转为日期</button><button type="button" data-date-to-timestamp>转为时间戳</button><button type="button" data-timestamp-now>使用当前时间</button></div>
+        <p class="status" data-timestamp-status>支持 10 位秒级与 13 位毫秒级时间戳</p>
+      </article>
+
+      <article class="tool-panel" data-panel="base64" hidden>
+        <header><div><p>编码</p><h2>Base64 编解码</h2></div><button type="button" data-close>关闭</button></header>
+        <label for="base64-input">输入文本</label><textarea id="base64-input" rows="7" placeholder="输入要编码或解码的文本"></textarea>
+        <div class="actions"><button class="primary" type="button" data-base64-encode>编码</button><button type="button" data-base64-decode>解码</button><button type="button" data-clear="base64-input">清空</button></div>
+        <p class="status" data-base64-status>支持 UTF-8 中文文本</p>
+      </article>
+
+      <article class="tool-panel" data-panel="url" hidden>
+        <header><div><p>编码</p><h2>URL 编解码</h2></div><button type="button" data-close>关闭</button></header>
+        <label for="url-input">输入文本或 URL</label><textarea id="url-input" rows="7" placeholder="https://example.com/?q=中文"></textarea>
+        <div class="actions"><button class="primary" type="button" data-url-encode>编码</button><button type="button" data-url-decode>解码</button><button type="button" data-clear="url-input">清空</button></div>
+        <p class="status" data-url-status>使用 encodeURIComponent / decodeURIComponent</p>
+      </article>
+
+      <article class="tool-panel" data-panel="uuid" hidden>
+        <header><div><p>生成</p><h2>UUID 生成器</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="field-grid compact"><div><label for="uuid-count">生成数量（1–50）</label><input id="uuid-count" type="number" min="1" max="50" value="5" /></div></div>
+        <textarea id="uuid-output" rows="8" readonly aria-label="生成的 UUID"></textarea>
+        <div class="actions"><button class="primary" type="button" data-uuid-generate>生成 UUID</button><button type="button" data-copy="uuid-output">复制结果</button></div>
+        <p class="status" data-uuid-status>使用浏览器加密安全随机数生成</p>
+      </article>
+
+      <article class="tool-panel" data-panel="password" hidden>
+        <header><div><p>生成</p><h2>密码生成器</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="field-grid compact"><div><label for="password-length">密码长度（8–128）</label><input id="password-length" type="number" min="8" max="128" value="20" /></div></div>
+        <fieldset class="option-group"><legend>字符类型</legend><label><input type="checkbox" data-password-option="lower" checked /> 小写字母</label><label><input type="checkbox" data-password-option="upper" checked /> 大写字母</label><label><input type="checkbox" data-password-option="number" checked /> 数字</label><label><input type="checkbox" data-password-option="symbol" checked /> 符号</label></fieldset>
+        <textarea id="password-output" rows="4" readonly aria-label="生成的密码"></textarea>
+        <div class="actions"><button class="primary" type="button" data-password-generate>生成密码</button><button type="button" data-copy="password-output">复制结果</button></div>
+        <p class="status" data-password-status>使用浏览器加密安全随机数生成</p>
+      </article>
+
+      <article class="tool-panel" data-panel="hash" hidden>
+        <header><div><p>安全</p><h2>哈希计算</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="field-grid compact"><div><label for="hash-algorithm">哈希算法</label><select id="hash-algorithm"><option value="SHA-256">SHA-256</option><option value="SHA-384">SHA-384</option><option value="SHA-512">SHA-512</option></select></div></div>
+        <label for="hash-input">输入文本</label><textarea id="hash-input" rows="6" placeholder="输入需要计算哈希的文本"></textarea>
+        <label for="hash-output">十六进制结果</label><textarea id="hash-output" rows="4" readonly></textarea>
+        <div class="actions"><button class="primary" type="button" data-hash-calculate>计算哈希</button><button type="button" data-copy="hash-output">复制结果</button><button type="button" data-clear="hash-input">清空</button></div>
+        <p class="status" data-hash-status>哈希不可逆，结果不会上传</p>
+      </article>
+
+      <article class="tool-panel" data-panel="jwt" hidden>
+        <header><div><p>安全</p><h2>JWT 解析</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="warning-note"><strong>注意</strong><span>此工具只解析内容，不验证签名。不要把解析结果当作可信身份信息。</span></div>
+        <label for="jwt-input">输入 JWT</label><textarea id="jwt-input" rows="5" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
+        <div class="field-grid"><div><label for="jwt-header">Header</label><textarea id="jwt-header" rows="8" readonly></textarea></div><div><label for="jwt-payload">Payload</label><textarea id="jwt-payload" rows="8" readonly></textarea></div></div>
+        <div class="actions"><button class="primary" type="button" data-jwt-parse>解析 JWT</button><button type="button" data-clear="jwt-input">清空</button></div>
+        <p class="status" data-jwt-status>等待输入</p>
+      </article>
+
+      <article class="tool-panel" data-panel="regex" hidden>
+        <header><div><p>测试</p><h2>正则表达式测试</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="field-grid regex-fields"><div><label for="regex-pattern">表达式</label><input id="regex-pattern" placeholder="例如：\\b[A-Z]\\w+" /></div><div><label for="regex-flags">标志</label><input id="regex-flags" value="g" maxlength="6" placeholder="gimuys" /></div></div>
+        <label for="regex-input">测试文本</label><textarea id="regex-input" rows="7" placeholder="输入要匹配的文本"></textarea>
+        <label for="regex-output">匹配结果</label><textarea id="regex-output" rows="6" readonly></textarea>
+        <div class="actions"><button class="primary" type="button" data-regex-test>执行匹配</button><button type="button" data-clear="regex-input">清空文本</button></div>
+        <p class="status" data-regex-status>使用浏览器 JavaScript RegExp 引擎</p>
+      </article>
+
+      <article class="tool-panel" data-panel="radix" hidden>
+        <header><div><p>转换</p><h2>整数进制转换</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="field-grid"><div><label for="radix-input">输入整数</label><input id="radix-input" placeholder="例如 FF" /></div><div><label for="radix-source">输入进制</label><select id="radix-source"><option value="2">二进制</option><option value="8">八进制</option><option value="10" selected>十进制</option><option value="16">十六进制</option></select></div></div>
+        <div class="radix-results"><div><span>BIN</span><code data-radix-result="2">—</code></div><div><span>OCT</span><code data-radix-result="8">—</code></div><div><span>DEC</span><code data-radix-result="10">—</code></div><div><span>HEX</span><code data-radix-result="16">—</code></div></div>
+        <div class="actions"><button class="primary" type="button" data-radix-convert>转换</button></div>
+        <p class="status" data-radix-status>支持安全整数范围内的正负数</p>
+      </article>
+
+      <article class="tool-panel" data-panel="color" hidden>
+        <header><div><p>转换</p><h2>颜色格式转换</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="field-grid"><div><label for="color-hex">HEX</label><input id="color-hex" value="#69c7f0" placeholder="#69c7f0" /></div><div><label for="color-rgb">RGB</label><input id="color-rgb" placeholder="105, 199, 240" /></div></div>
+        <div class="color-preview" data-color-preview aria-label="颜色预览"></div>
+        <div class="actions"><button class="primary" type="button" data-hex-to-rgb>HEX 转 RGB</button><button type="button" data-rgb-to-hex>RGB 转 HEX</button></div>
+        <p class="status" data-color-status>支持 3 位和 6 位 HEX</p>
+      </article>
+
+      <article class="tool-panel" data-panel="bytes" hidden>
+        <header><div><p>转换</p><h2>数据容量换算</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="field-grid"><div><label for="bytes-input">数值</label><input id="bytes-input" type="number" min="0" step="any" value="1" /></div><div><label for="bytes-unit">输入单位</label><select id="bytes-unit"><option value="B">B</option><option value="KB">KB</option><option value="MB" selected>MB</option><option value="GB">GB</option><option value="TB">TB</option></select></div></div>
+        <div class="radix-results capacity-results"><div><span>B</span><code data-bytes-result="B">—</code></div><div><span>KB</span><code data-bytes-result="KB">—</code></div><div><span>MB</span><code data-bytes-result="MB">—</code></div><div><span>GB</span><code data-bytes-result="GB">—</code></div><div><span>TB</span><code data-bytes-result="TB">—</code></div></div>
+        <div class="actions"><button class="primary" type="button" data-bytes-convert>换算</button></div>
+        <p class="status" data-bytes-status>按二进制标准换算：1 KB = 1024 B</p>
+      </article>
+
+      <article class="tool-panel" data-panel="url-parts" hidden>
+        <header><div><p>网络</p><h2>URL 解析</h2></div><button type="button" data-close>关闭</button></header>
+        <label for="url-parts-input">完整 URL</label><textarea id="url-parts-input" rows="4" placeholder="https://user@example.com:8080/path?q=astro#top"></textarea>
+        <div class="url-parts-grid"><div><span>协议</span><code data-url-part="protocol">—</code></div><div><span>主机</span><code data-url-part="host">—</code></div><div><span>端口</span><code data-url-part="port">—</code></div><div><span>路径</span><code data-url-part="pathname">—</code></div><div><span>查询参数</span><code data-url-part="search">—</code></div><div><span>Hash</span><code data-url-part="hash">—</code></div></div>
+        <div class="actions"><button class="primary" type="button" data-url-parts-parse>解析 URL</button></div>
+        <p class="status" data-url-parts-status>使用浏览器标准 URL API</p>
+      </article>
+
+      <article class="tool-panel" data-panel="html-entities" hidden>
+        <header><div><p>编码</p><h2>HTML 实体编解码</h2></div><button type="button" data-close>关闭</button></header>
+        <label for="html-entities-input">输入文本</label><textarea id="html-entities-input" rows="7" placeholder='<div class="example">你好 & 世界</div>'></textarea>
+        <div class="actions"><button class="primary" type="button" data-html-encode>编码实体</button><button type="button" data-html-decode>解码实体</button><button type="button" data-clear="html-entities-input">清空</button></div>
+        <p class="status" data-html-status>支持 &amp;、&lt;、&gt;、&quot; 和 &#39;</p>
+      </article>
+
+      <article class="tool-panel" data-panel="unicode" hidden>
+        <header><div><p>编码</p><h2>Unicode 编解码</h2></div><button type="button" data-close>关闭</button></header>
+        <label for="unicode-input">输入文本或转义序列</label><textarea id="unicode-input" rows="7" placeholder="你好 或 \\u4f60\\u597d"></textarea>
+        <div class="actions"><button class="primary" type="button" data-unicode-encode>编码为 Unicode</button><button type="button" data-unicode-decode>解码为文本</button><button type="button" data-clear="unicode-input">清空</button></div>
+        <p class="status" data-unicode-status>补充平面字符会使用 {'\\u{1F600}'} 格式</p>
+      </article>
+
+      <article class="tool-panel" data-panel="css-unit" hidden>
+        <header><div><p>转换</p><h2>CSS 单位换算</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="field-grid"><div><label for="css-unit-input">数值</label><input id="css-unit-input" type="number" step="any" value="16" /></div><div><label for="css-unit-source">输入单位</label><select id="css-unit-source"><option value="px">px</option><option value="rem">rem</option><option value="em">em</option></select></div></div>
+        <div class="field-grid"><div><label for="css-root-size">根字号（px）</label><input id="css-root-size" type="number" min="1" step="any" value="16" /></div><div><label for="css-parent-size">父级字号（px）</label><input id="css-parent-size" type="number" min="1" step="any" value="16" /></div></div>
+        <div class="radix-results"><div><span>PX</span><code data-css-unit-result="px">—</code></div><div><span>REM</span><code data-css-unit-result="rem">—</code></div><div><span>EM</span><code data-css-unit-result="em">—</code></div></div>
+        <div class="actions"><button class="primary" type="button" data-css-unit-convert>换算</button></div>
+        <p class="status" data-css-unit-status>rem 基于根字号，em 基于父级字号</p>
+      </article>
+
+      <article class="tool-panel" data-panel="http-status" hidden>
+        <header><div><p>网络</p><h2>HTTP 状态码查询</h2></div><button type="button" data-close>关闭</button></header>
+        <label for="http-status-input">输入状态码或关键词</label><input id="http-status-input" placeholder="例如 404、redirect、unauthorized" />
+        <div class="actions"><button class="primary" type="button" data-http-status-search>查询</button></div>
+        <div class="status-list" data-http-status-results><p>输入状态码或英文关键词开始查询。</p></div>
+        <p class="status" data-http-status-status>内置常见的 1xx–5xx 状态码</p>
+      </article>
+
+      <article class="tool-panel" data-panel="chmod" hidden>
+        <header><div><p>安全</p><h2>Unix 权限计算器</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="permission-grid" data-permission-grid>
+          <div><strong>所有者</strong><label><input type="checkbox" data-permission="u-r" checked />读取</label><label><input type="checkbox" data-permission="u-w" checked />写入</label><label><input type="checkbox" data-permission="u-x" checked />执行</label></div>
+          <div><strong>用户组</strong><label><input type="checkbox" data-permission="g-r" checked />读取</label><label><input type="checkbox" data-permission="g-w" />写入</label><label><input type="checkbox" data-permission="g-x" checked />执行</label></div>
+          <div><strong>其他用户</strong><label><input type="checkbox" data-permission="o-r" checked />读取</label><label><input type="checkbox" data-permission="o-w" />写入</label><label><input type="checkbox" data-permission="o-x" checked />执行</label></div>
+        </div>
+        <div class="permission-result"><div><span>八进制</span><strong data-chmod-octal>755</strong></div><div><span>符号</span><strong data-chmod-symbolic>rwxr-xr-x</strong></div></div>
+        <p class="status" data-chmod-status>chmod 755：所有者可读写执行，其他用户可读执行</p>
+      </article>
+
+      <article class="tool-panel" data-panel="diff" hidden>
+        <header><div><p>文本</p><h2>文本差异对比</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="field-grid"><div><label for="diff-left">原始文本</label><textarea id="diff-left" rows="9" placeholder="第一行\n第二行"></textarea></div><div><label for="diff-right">修改后文本</label><textarea id="diff-right" rows="9" placeholder="第一行\n新的第二行"></textarea></div></div>
+        <div class="actions"><button class="primary" type="button" data-diff-compare>逐行对比</button><button type="button" data-clear="diff-left">清空左侧</button><button type="button" data-clear="diff-right">清空右侧</button></div>
+        <div class="diff-output" data-diff-output><p>等待对比</p></div>
+        <p class="status" data-diff-status>适合快速检查配置和短文本差异</p>
+      </article>
+
+      <article class="tool-panel" data-panel="text" hidden>
+        <header><div><p>文本</p><h2>文本统计</h2></div><button type="button" data-close>关闭</button></header>
+        <label for="text-input">输入文本</label><textarea id="text-input" rows="9" placeholder="在此输入文本，统计结果会实时更新"></textarea>
+        <div class="stats" aria-live="polite">
+          <div><strong data-stat-chars>0</strong><span>字符</span></div><div><strong data-stat-words>0</strong><span>词语</span></div><div><strong data-stat-lines>0</strong><span>行</span></div><div><strong data-stat-bytes>0</strong><span>字节</span></div>
+        </div>
+      </article>
+
+      <article class="tool-panel" data-panel="case" hidden>
+        <header><div><p>文本</p><h2>大小写转换</h2></div><button type="button" data-close>关闭</button></header>
+        <label for="case-input">输入英文文本或标识符</label><textarea id="case-input" rows="6" placeholder="hello world / hello_world / helloWorld"></textarea>
+        <div class="actions"><button class="primary" type="button" data-case="camel">camelCase</button><button type="button" data-case="pascal">PascalCase</button><button type="button" data-case="snake">snake_case</button><button type="button" data-case="kebab">kebab-case</button><button type="button" data-case="upper">UPPER CASE</button><button type="button" data-case="lower">lower case</button></div>
+        <p class="status" data-case-status>支持空格、短横线、下划线和驼峰标识符</p>
+      </article>
+
+      <article class="tool-panel" data-panel="json-types" hidden>
+        <header><div><p>格式化</p><h2>JSON 转 TypeScript</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="field-grid"><div><label for="json-types-name">根类型名称</label><input id="json-types-name" value="Root" placeholder="Root" /></div></div>
+        <div class="field-grid"><div><label for="json-types-input">输入 JSON</label><textarea id="json-types-input" rows="10" placeholder='{"id":1,"name":"小刘","tags":["Astro"]}'></textarea></div><div><label for="json-types-output">TypeScript 类型</label><textarea id="json-types-output" rows="10" readonly></textarea></div></div>
+        <div class="actions"><button class="primary" type="button" data-json-types-generate>生成类型</button><button type="button" data-copy="json-types-output">复制结果</button></div>
+        <p class="status" data-json-types-status>根据当前数据推断类型，复杂联合类型需要人工复核</p>
+      </article>
+
+      <article class="tool-panel" data-panel="query-string" hidden>
+        <header><div><p>网络</p><h2>查询参数转换</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="field-grid"><div><label for="query-input">Query String</label><textarea id="query-input" rows="9" placeholder="name=小刘&tag=Astro&tag=TypeScript"></textarea></div><div><label for="query-json">JSON 对象</label><textarea id="query-json" rows="9" placeholder='{"name":"小刘","tag":["Astro","TypeScript"]}'></textarea></div></div>
+        <div class="actions"><button class="primary" type="button" data-query-to-json>Query 转 JSON</button><button type="button" data-json-to-query>JSON 转 Query</button><button type="button" data-copy="query-json">复制 JSON</button><button type="button" data-copy="query-input">复制 Query</button></div>
+        <p class="status" data-query-status>重复参数会转换为字符串数组</p>
+      </article>
+
+      <article class="tool-panel" data-panel="ipv4" hidden>
+        <header><div><p>网络</p><h2>IPv4 转换</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="field-grid"><div><label for="ipv4-address">IPv4 地址</label><input id="ipv4-address" value="192.168.1.1" placeholder="192.168.1.1" /></div><div><label for="ipv4-integer">32 位无符号整数</label><input id="ipv4-integer" inputmode="numeric" placeholder="3232235777" /></div></div>
+        <div class="actions"><button class="primary" type="button" data-ipv4-to-integer>IP 转整数</button><button type="button" data-integer-to-ipv4>整数转 IP</button></div>
+        <p class="status" data-ipv4-status>整数范围：0–4294967295</p>
+      </article>
+
+      <article class="tool-panel" data-panel="cron" hidden>
+        <header><div><p>时间</p><h2>Cron 表达式生成</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="field-grid"><div><label for="cron-frequency">执行周期</label><select id="cron-frequency"><option value="hourly">每小时</option><option value="daily" selected>每天</option><option value="weekly">每周</option><option value="monthly">每月</option></select></div><div><label for="cron-time">执行时间</label><input id="cron-time" type="time" value="09:00" /></div></div>
+        <div class="field-grid cron-options"><div data-cron-weekday hidden><label for="cron-weekday">星期</label><select id="cron-weekday"><option value="1">星期一</option><option value="2">星期二</option><option value="3">星期三</option><option value="4">星期四</option><option value="5">星期五</option><option value="6">星期六</option><option value="0">星期日</option></select></div><div data-cron-monthday hidden><label for="cron-monthday">每月日期（1–31）</label><input id="cron-monthday" type="number" min="1" max="31" value="1" /></div></div>
+        <label for="cron-output">五段 Cron 表达式</label><textarea id="cron-output" rows="3" readonly></textarea>
+        <div class="actions"><button class="primary" type="button" data-cron-generate>生成表达式</button><button type="button" data-copy="cron-output">复制结果</button></div>
+        <p class="status" data-cron-status>格式：分钟 小时 日 月 星期；实际执行时区由任务调度器决定</p>
+      </article>
+
+      <article class="tool-panel" data-panel="sql-in" hidden>
+        <header><div><p>格式化</p><h2>SQL IN 条件生成</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="warning-note"><strong>安全</strong><span>此结果用于快速整理值。生产代码仍应使用参数化查询，不要直接拼接不可信输入。</span></div>
+        <div class="field-grid"><div><label for="sql-in-input">输入值（换行或逗号分隔）</label><textarea id="sql-in-input" rows="9" placeholder="apple, banana&#10;O'Reilly"></textarea></div><div><label for="sql-in-output">SQL 值列表</label><textarea id="sql-in-output" rows="9" readonly></textarea></div></div>
+        <fieldset class="option-group"><legend>值类型</legend><label><input type="radio" name="sql-in-type" value="string" checked /> 字符串</label><label><input type="radio" name="sql-in-type" value="number" /> 数字</label><label><input type="checkbox" id="sql-in-dedupe" checked /> 去除重复值</label></fieldset>
+        <div class="actions"><button class="primary" type="button" data-sql-in-generate>生成 IN 列表</button><button type="button" data-copy="sql-in-output">复制结果</button></div>
+        <p class="status" data-sql-in-status>字符串中的单引号会按 SQL 字面量规则转义为两个单引号</p>
+      </article>
+
+      <article class="tool-panel" data-panel="http-test" hidden>
+        <header><div><p>测试</p><h2>HTTP 测试</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="warning-note"><strong>CORS</strong><span>请求从当前浏览器直接发出，目标接口必须允许跨域访问；受限请求头和 Cookie 仍受浏览器安全策略控制。</span></div>
+        <div class="http-request-line"><div><label for="http-test-method">Method</label><select id="http-test-method"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option><option>OPTIONS</option></select></div><div><label for="http-test-url">请求 URL</label><input id="http-test-url" type="url" value="https://httpbin.org/get" placeholder="https://api.example.com/users" /></div><div><label for="http-test-timeout">超时（秒）</label><input id="http-test-timeout" type="number" min="1" max="120" value="15" /></div></div>
+        <div class="field-grid"><div><label for="http-test-headers">请求头（JSON）</label><textarea id="http-test-headers" rows="8" placeholder='{"Accept":"application/json"}'></textarea></div><div><label for="http-test-body">请求体</label><textarea id="http-test-body" rows="8" placeholder='{"name":"小刘"}'></textarea></div></div>
+        <div class="actions"><button class="primary" type="button" data-http-test-send>发送请求</button><button type="button" data-http-test-cancel disabled>取消请求</button><button type="button" data-clear="http-test-body">清空请求体</button></div>
+        <div class="http-response-summary" aria-label="HTTP 响应概要"><div><span>状态</span><strong data-http-test-code>—</strong></div><div><span>耗时</span><strong data-http-test-duration>—</strong></div><div><span>大小</span><strong data-http-test-size>—</strong></div></div>
+        <div class="field-grid"><div><label for="http-test-response-headers">响应头</label><textarea id="http-test-response-headers" rows="10" readonly></textarea></div><div><label for="http-test-response-body">响应体</label><textarea id="http-test-response-body" rows="10" readonly></textarea></div></div>
+        <div class="actions"><button type="button" data-copy="http-test-response-headers">复制响应头</button><button type="button" data-copy="http-test-response-body">复制响应体</button></div>
+        <p class="status" data-http-test-status>等待发送请求；GET 和 HEAD 不发送请求体</p>
+      </article>
+    </section>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-workbench]');
+  if (root) {
+    const search = root.querySelector<HTMLInputElement>('[data-tool-search]');
+    const cards = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tool]'));
+    const categories = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-category]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
+    const stageEmpty = root.querySelector<HTMLElement>('[data-stage-empty]');
+    const empty = root.querySelector<HTMLElement>('[data-empty]');
+    const resultCount = root.querySelector<HTMLElement>('[data-result-count]');
+    let activeCategory = '全部';
+
+    const setStatus = (selector: string, message: string, isError = false): void => {
+      const element = root.querySelector<HTMLElement>(selector);
+      if (!element) return;
+      element.textContent = message;
+      element.dataset.state = isError ? 'error' : 'success';
+    };
+
+    const filterTools = (): void => {
+      const term = search?.value.trim().toLocaleLowerCase('zh-CN') ?? '';
+      let visible = 0;
+      cards.forEach((card) => {
+        const matchesCategory = activeCategory === '全部' || card.dataset.categoryName === activeCategory;
+        const matchesTerm = (card.dataset.search ?? '').toLocaleLowerCase('zh-CN').includes(term);
+        card.hidden = !(matchesCategory && matchesTerm);
+        if (!card.hidden) visible += 1;
+      });
+      if (empty) empty.hidden = visible !== 0;
+      if (resultCount) resultCount.textContent = `显示 ${visible} 个工具`;
+    };
+
+    categories.forEach((button) => button.addEventListener('click', () => {
+      activeCategory = button.dataset.category ?? '全部';
+      categories.forEach((item) => item.classList.toggle('active', item === button));
+      filterTools();
+    }));
+    search?.addEventListener('input', filterTools);
+    document.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        search?.focus();
+      }
+    });
+
+    const openTool = (id: string): void => {
+      panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== id; });
+      if (stageEmpty) stageEmpty.hidden = true;
+      root.querySelector<HTMLElement>(`[data-panel="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    cards.forEach((card) => card.addEventListener('click', () => openTool(card.dataset.tool ?? '')));
+    root.querySelectorAll<HTMLButtonElement>('[data-close]').forEach((button) => button.addEventListener('click', () => {
+      panels.forEach((panel) => { panel.hidden = true; });
+      if (stageEmpty) stageEmpty.hidden = false;
+    }));
+
+    root.querySelectorAll<HTMLButtonElement>('[data-clear]').forEach((button) => button.addEventListener('click', () => {
+      const field = document.getElementById(button.dataset.clear ?? '') as HTMLInputElement | HTMLTextAreaElement | null;
+      if (field) { field.value = ''; field.dispatchEvent(new Event('input')); field.focus(); }
+    }));
+    root.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+      const field = document.getElementById(button.dataset.copy ?? '') as HTMLInputElement | HTMLTextAreaElement | null;
+      if (field?.value) await navigator.clipboard.writeText(field.value);
+    }));
+
+    const jsonInput = root.querySelector<HTMLTextAreaElement>('#json-input');
+    const transformJson = (spaces?: number): void => {
+      if (!jsonInput) return;
+      try { jsonInput.value = JSON.stringify(JSON.parse(jsonInput.value), null, spaces); setStatus('[data-json-status]', 'JSON 有效，处理完成'); }
+      catch (error) { setStatus('[data-json-status]', error instanceof Error ? error.message : 'JSON 格式无效', true); }
+    };
+    root.querySelector('[data-json-format]')?.addEventListener('click', () => transformJson(2));
+    root.querySelector('[data-json-minify]')?.addEventListener('click', () => transformJson());
+
+    const timestampInput = root.querySelector<HTMLInputElement>('#timestamp-input');
+    const datetimeInput = root.querySelector<HTMLInputElement>('#datetime-input');
+    root.querySelector('[data-timestamp-to-date]')?.addEventListener('click', () => {
+      if (!timestampInput || !datetimeInput) return;
+      const raw = Number(timestampInput.value.trim());
+      const milliseconds = timestampInput.value.trim().length <= 10 ? raw * 1000 : raw;
+      const date = new Date(milliseconds);
+      if (!Number.isFinite(raw) || Number.isNaN(date.valueOf())) { setStatus('[data-timestamp-status]', '请输入有效时间戳', true); return; }
+      const offset = date.getTimezoneOffset() * 60000;
+      datetimeInput.value = new Date(date.valueOf() - offset).toISOString().slice(0, 16);
+      setStatus('[data-timestamp-status]', date.toLocaleString('zh-CN', { hour12: false }));
+    });
+    root.querySelector('[data-date-to-timestamp]')?.addEventListener('click', () => {
+      if (!timestampInput || !datetimeInput || !datetimeInput.value) { setStatus('[data-timestamp-status]', '请选择日期时间', true); return; }
+      const milliseconds = new Date(datetimeInput.value).valueOf();
+      timestampInput.value = String(Math.floor(milliseconds / 1000));
+      setStatus('[data-timestamp-status]', `毫秒时间戳：${milliseconds}`);
+    });
+    root.querySelector('[data-timestamp-now]')?.addEventListener('click', () => {
+      if (!timestampInput) return;
+      timestampInput.value = String(Math.floor(Date.now() / 1000));
+      root.querySelector<HTMLButtonElement>('[data-timestamp-to-date]')?.click();
+    });
+
+    const base64Input = root.querySelector<HTMLTextAreaElement>('#base64-input');
+    const encodeBase64 = (value: string): string => {
+      const bytes = new TextEncoder().encode(value);
+      let binary = '';
+      bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+      return btoa(binary);
+    };
+    const decodeBase64 = (value: string): string => {
+      const binary = atob(value.trim());
+      return new TextDecoder().decode(Uint8Array.from(binary, (character) => character.charCodeAt(0)));
+    };
+    root.querySelector('[data-base64-encode]')?.addEventListener('click', () => {
+      if (!base64Input) return;
+      try { base64Input.value = encodeBase64(base64Input.value); setStatus('[data-base64-status]', '编码完成'); }
+      catch { setStatus('[data-base64-status]', '编码失败', true); }
+    });
+    root.querySelector('[data-base64-decode]')?.addEventListener('click', () => {
+      if (!base64Input) return;
+      try { base64Input.value = decodeBase64(base64Input.value); setStatus('[data-base64-status]', '解码完成'); }
+      catch { setStatus('[data-base64-status]', 'Base64 内容无效', true); }
+    });
+
+    const urlInput = root.querySelector<HTMLTextAreaElement>('#url-input');
+    root.querySelector('[data-url-encode]')?.addEventListener('click', () => {
+      if (!urlInput) return; urlInput.value = encodeURIComponent(urlInput.value); setStatus('[data-url-status]', '编码完成');
+    });
+    root.querySelector('[data-url-decode]')?.addEventListener('click', () => {
+      if (!urlInput) return;
+      try { urlInput.value = decodeURIComponent(urlInput.value); setStatus('[data-url-status]', '解码完成'); }
+      catch { setStatus('[data-url-status]', 'URL 编码内容无效', true); }
+    });
+
+    const uuidCount = root.querySelector<HTMLInputElement>('#uuid-count');
+    const uuidOutput = root.querySelector<HTMLTextAreaElement>('#uuid-output');
+    root.querySelector('[data-uuid-generate]')?.addEventListener('click', () => {
+      if (!uuidCount || !uuidOutput) return;
+      const count = Math.min(50, Math.max(1, Number(uuidCount.value) || 1));
+      uuidCount.value = String(count);
+      uuidOutput.value = Array.from({ length: count }, () => crypto.randomUUID()).join('\n');
+      setStatus('[data-uuid-status]', `已生成 ${count} 个 UUID`);
+    });
+
+    const passwordLength = root.querySelector<HTMLInputElement>('#password-length');
+    const passwordOutput = root.querySelector<HTMLTextAreaElement>('#password-output');
+    const passwordSets: Record<string, string> = {
+      lower: 'abcdefghijklmnopqrstuvwxyz',
+      upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+      number: '0123456789',
+      symbol: '!@#$%^&*()-_=+[]{};:,.?',
+    };
+    const securePick = (source: string): string => {
+      const limit = 256 - (256 % source.length);
+      const random = new Uint8Array(1);
+      do { crypto.getRandomValues(random); } while (random[0] >= limit);
+      return source[random[0] % source.length];
+    };
+    root.querySelector('[data-password-generate]')?.addEventListener('click', () => {
+      if (!passwordLength || !passwordOutput) return;
+      const selected = Array.from(root.querySelectorAll<HTMLInputElement>('[data-password-option]:checked')).map((option) => option.dataset.passwordOption ?? '');
+      if (selected.length === 0) { setStatus('[data-password-status]', '请至少选择一种字符类型', true); return; }
+      const length = Math.min(128, Math.max(8, Number(passwordLength.value) || 20));
+      passwordLength.value = String(length);
+      const required = selected.map((key) => securePick(passwordSets[key]));
+      const pool = selected.map((key) => passwordSets[key]).join('');
+      const result = [...required, ...Array.from({ length: length - required.length }, () => securePick(pool))];
+      for (let index = result.length - 1; index > 0; index -= 1) {
+        const randomIndex = crypto.getRandomValues(new Uint32Array(1))[0] % (index + 1);
+        [result[index], result[randomIndex]] = [result[randomIndex], result[index]];
+      }
+      passwordOutput.value = result.join('');
+      setStatus('[data-password-status]', `已生成 ${length} 位密码`);
+    });
+
+    const hashInput = root.querySelector<HTMLTextAreaElement>('#hash-input');
+    const hashOutput = root.querySelector<HTMLTextAreaElement>('#hash-output');
+    const hashAlgorithm = root.querySelector<HTMLSelectElement>('#hash-algorithm');
+    root.querySelector('[data-hash-calculate]')?.addEventListener('click', async () => {
+      if (!hashInput || !hashOutput || !hashAlgorithm) return;
+      try {
+        const digest = await crypto.subtle.digest(hashAlgorithm.value, new TextEncoder().encode(hashInput.value));
+        hashOutput.value = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+        setStatus('[data-hash-status]', `${hashAlgorithm.value} 计算完成`);
+      } catch { setStatus('[data-hash-status]', '当前浏览器无法执行哈希计算', true); }
+    });
+
+    const decodeBase64Url = (value: string): string => {
+      const normalized = value.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(value.length / 4) * 4, '=');
+      return decodeBase64(normalized);
+    };
+    const jwtInput = root.querySelector<HTMLTextAreaElement>('#jwt-input');
+    const jwtHeader = root.querySelector<HTMLTextAreaElement>('#jwt-header');
+    const jwtPayload = root.querySelector<HTMLTextAreaElement>('#jwt-payload');
+    root.querySelector('[data-jwt-parse]')?.addEventListener('click', () => {
+      if (!jwtInput || !jwtHeader || !jwtPayload) return;
+      try {
+        const [header, payload, signature] = jwtInput.value.trim().split('.');
+        if (!header || !payload || !signature) throw new Error('JWT 必须包含三个部分');
+        jwtHeader.value = JSON.stringify(JSON.parse(decodeBase64Url(header)), null, 2);
+        jwtPayload.value = JSON.stringify(JSON.parse(decodeBase64Url(payload)), null, 2);
+        setStatus('[data-jwt-status]', '解析完成，但签名未经验证');
+      } catch (error) {
+        jwtHeader.value = ''; jwtPayload.value = '';
+        setStatus('[data-jwt-status]', error instanceof Error ? error.message : 'JWT 格式无效', true);
+      }
+    });
+
+    const regexPattern = root.querySelector<HTMLInputElement>('#regex-pattern');
+    const regexFlags = root.querySelector<HTMLInputElement>('#regex-flags');
+    const regexInput = root.querySelector<HTMLTextAreaElement>('#regex-input');
+    const regexOutput = root.querySelector<HTMLTextAreaElement>('#regex-output');
+    root.querySelector('[data-regex-test]')?.addEventListener('click', () => {
+      if (!regexPattern || !regexFlags || !regexInput || !regexOutput) return;
+      try {
+        const expression = new RegExp(regexPattern.value, regexFlags.value);
+        const matches = Array.from(regexInput.value.matchAll(expression.global ? expression : new RegExp(expression.source, `${expression.flags}g`)));
+        regexOutput.value = matches.length
+          ? matches.map((match, index) => `#${index + 1} [${match.index ?? 0}] ${match[0]}${match.length > 1 ? `\n  分组: ${match.slice(1).join(' | ')}` : ''}`).join('\n\n')
+          : '无匹配结果';
+        setStatus('[data-regex-status]', `找到 ${matches.length} 个匹配`);
+      } catch (error) { regexOutput.value = ''; setStatus('[data-regex-status]', error instanceof Error ? error.message : '正则表达式无效', true); }
+    });
+
+    const radixInput = root.querySelector<HTMLInputElement>('#radix-input');
+    const radixSource = root.querySelector<HTMLSelectElement>('#radix-source');
+    root.querySelector('[data-radix-convert]')?.addEventListener('click', () => {
+      if (!radixInput || !radixSource) return;
+      const source = Number(radixSource.value);
+      const normalized = radixInput.value.trim().replace(/^[-+]?0[xob]/i, (prefix) => prefix.charAt(0) === '-' || prefix.charAt(0) === '+' ? prefix.charAt(0) : '');
+      const value = Number.parseInt(normalized, source);
+      if (!Number.isSafeInteger(value)) { setStatus('[data-radix-status]', '请输入安全整数范围内的有效数字', true); return; }
+      [2, 8, 10, 16].forEach((radix) => {
+        const target = root.querySelector<HTMLElement>(`[data-radix-result="${radix}"]`);
+        if (target) target.textContent = value.toString(radix).toLocaleUpperCase('en-US');
+      });
+      setStatus('[data-radix-status]', '转换完成');
+    });
+
+    const colorHex = root.querySelector<HTMLInputElement>('#color-hex');
+    const colorRgb = root.querySelector<HTMLInputElement>('#color-rgb');
+    const colorPreview = root.querySelector<HTMLElement>('[data-color-preview]');
+    const updateColorPreview = (value: string): void => { if (colorPreview) colorPreview.style.setProperty('--preview-color', value); };
+    root.querySelector('[data-hex-to-rgb]')?.addEventListener('click', () => {
+      if (!colorHex || !colorRgb) return;
+      let hex = colorHex.value.trim().replace(/^#/, '');
+      if (/^[0-9a-f]{3}$/i.test(hex)) hex = hex.split('').map((character) => character + character).join('');
+      if (!/^[0-9a-f]{6}$/i.test(hex)) { setStatus('[data-color-status]', '请输入有效的 3 位或 6 位 HEX', true); return; }
+      const values = [0, 2, 4].map((index) => Number.parseInt(hex.slice(index, index + 2), 16));
+      colorHex.value = `#${hex.toLocaleLowerCase('en-US')}`;
+      colorRgb.value = values.join(', ');
+      updateColorPreview(colorHex.value); setStatus('[data-color-status]', `rgb(${colorRgb.value})`);
+    });
+    root.querySelector('[data-rgb-to-hex]')?.addEventListener('click', () => {
+      if (!colorHex || !colorRgb) return;
+      const values = colorRgb.value.split(/[,\s]+/).filter(Boolean).map(Number);
+      if (values.length !== 3 || values.some((value) => !Number.isInteger(value) || value < 0 || value > 255)) { setStatus('[data-color-status]', 'RGB 必须是三个 0–255 的整数', true); return; }
+      colorHex.value = `#${values.map((value) => value.toString(16).padStart(2, '0')).join('')}`;
+      colorRgb.value = values.join(', ');
+      updateColorPreview(colorHex.value); setStatus('[data-color-status]', colorHex.value);
+    });
+    root.querySelector<HTMLButtonElement>('[data-hex-to-rgb]')?.click();
+
+    const bytesInput = root.querySelector<HTMLInputElement>('#bytes-input');
+    const bytesUnit = root.querySelector<HTMLSelectElement>('#bytes-unit');
+    const byteFactors: Record<string, number> = { B: 1, KB: 1024, MB: 1024 ** 2, GB: 1024 ** 3, TB: 1024 ** 4 };
+    root.querySelector('[data-bytes-convert]')?.addEventListener('click', () => {
+      if (!bytesInput || !bytesUnit) return;
+      const value = Number(bytesInput.value);
+      if (!Number.isFinite(value) || value < 0) { setStatus('[data-bytes-status]', '请输入大于或等于 0 的有效数值', true); return; }
+      const totalBytes = value * byteFactors[bytesUnit.value];
+      Object.entries(byteFactors).forEach(([unit, factor]) => {
+        const target = root.querySelector<HTMLElement>(`[data-bytes-result="${unit}"]`);
+        if (target) target.textContent = (totalBytes / factor).toLocaleString('zh-CN', { maximumFractionDigits: 8 });
+      });
+      setStatus('[data-bytes-status]', '换算完成（1024 进制）');
+    });
+    root.querySelector<HTMLButtonElement>('[data-bytes-convert]')?.click();
+
+    const urlPartsInput = root.querySelector<HTMLTextAreaElement>('#url-parts-input');
+    root.querySelector('[data-url-parts-parse]')?.addEventListener('click', () => {
+      if (!urlPartsInput) return;
+      try {
+        const parsed = new URL(urlPartsInput.value.trim());
+        const parts: Record<string, string> = {
+          protocol: parsed.protocol || '—', host: parsed.hostname || '—', port: parsed.port || '默认',
+          pathname: parsed.pathname || '/', search: parsed.search || '—', hash: parsed.hash || '—',
+        };
+        Object.entries(parts).forEach(([part, value]) => { const target = root.querySelector(`[data-url-part="${part}"]`); if (target) target.textContent = value; });
+        setStatus('[data-url-parts-status]', `Origin：${parsed.origin}`);
+      } catch { setStatus('[data-url-parts-status]', '请输入包含协议的有效 URL', true); }
+    });
+
+    const htmlEntitiesInput = root.querySelector<HTMLTextAreaElement>('#html-entities-input');
+    const htmlEntityMap: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    root.querySelector('[data-html-encode]')?.addEventListener('click', () => {
+      if (!htmlEntitiesInput) return;
+      htmlEntitiesInput.value = htmlEntitiesInput.value.replace(/[&<>"']/g, (character) => htmlEntityMap[character]);
+      setStatus('[data-html-status]', 'HTML 实体编码完成');
+    });
+    root.querySelector('[data-html-decode]')?.addEventListener('click', () => {
+      if (!htmlEntitiesInput) return;
+      const parser = document.createElement('textarea');
+      parser.innerHTML = htmlEntitiesInput.value;
+      htmlEntitiesInput.value = parser.value;
+      setStatus('[data-html-status]', 'HTML 实体解码完成');
+    });
+
+    const unicodeInput = root.querySelector<HTMLTextAreaElement>('#unicode-input');
+    root.querySelector('[data-unicode-encode]')?.addEventListener('click', () => {
+      if (!unicodeInput) return;
+      unicodeInput.value = Array.from(unicodeInput.value).map((character) => {
+        const point = character.codePointAt(0) ?? 0;
+        return point <= 0xffff ? `\\u${point.toString(16).padStart(4, '0')}` : `\\u{${point.toString(16)}}`;
+      }).join('');
+      setStatus('[data-unicode-status]', 'Unicode 编码完成');
+    });
+    root.querySelector('[data-unicode-decode]')?.addEventListener('click', () => {
+      if (!unicodeInput) return;
+      try {
+        unicodeInput.value = unicodeInput.value
+          .replace(/\\u\{([0-9a-f]+)\}/gi, (_, hex: string) => String.fromCodePoint(Number.parseInt(hex, 16)))
+          .replace(/\\u([0-9a-f]{4})/gi, (_, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)));
+        setStatus('[data-unicode-status]', 'Unicode 解码完成');
+      } catch { setStatus('[data-unicode-status]', 'Unicode 转义序列无效', true); }
+    });
+
+    const cssUnitInput = root.querySelector<HTMLInputElement>('#css-unit-input');
+    const cssUnitSource = root.querySelector<HTMLSelectElement>('#css-unit-source');
+    const cssRootSize = root.querySelector<HTMLInputElement>('#css-root-size');
+    const cssParentSize = root.querySelector<HTMLInputElement>('#css-parent-size');
+    root.querySelector('[data-css-unit-convert]')?.addEventListener('click', () => {
+      if (!cssUnitInput || !cssUnitSource || !cssRootSize || !cssParentSize) return;
+      const value = Number(cssUnitInput.value); const rootSize = Number(cssRootSize.value); const parentSize = Number(cssParentSize.value);
+      if (![value, rootSize, parentSize].every(Number.isFinite) || rootSize <= 0 || parentSize <= 0) { setStatus('[data-css-unit-status]', '请输入有效数值，字号必须大于 0', true); return; }
+      const pixels = cssUnitSource.value === 'rem' ? value * rootSize : cssUnitSource.value === 'em' ? value * parentSize : value;
+      const results: Record<string, number> = { px: pixels, rem: pixels / rootSize, em: pixels / parentSize };
+      Object.entries(results).forEach(([unit, result]) => { const target = root.querySelector(`[data-css-unit-result="${unit}"]`); if (target) target.textContent = `${Number(result.toFixed(6))} ${unit}`; });
+      setStatus('[data-css-unit-status]', 'CSS 单位换算完成');
+    });
+    root.querySelector<HTMLButtonElement>('[data-css-unit-convert]')?.click();
+
+    const httpStatuses = [
+      [100, 'Continue', '继续发送请求'], [101, 'Switching Protocols', '切换协议'], [200, 'OK', '请求成功'], [201, 'Created', '资源创建成功'], [202, 'Accepted', '请求已接受处理'], [204, 'No Content', '成功但无响应正文'], [301, 'Moved Permanently', '永久重定向'], [302, 'Found', '临时重定向'], [304, 'Not Modified', '缓存仍然有效'], [307, 'Temporary Redirect', '临时重定向且保持方法'], [308, 'Permanent Redirect', '永久重定向且保持方法'], [400, 'Bad Request', '请求参数或语法错误'], [401, 'Unauthorized', '需要身份认证'], [403, 'Forbidden', '服务器拒绝访问'], [404, 'Not Found', '资源不存在'], [405, 'Method Not Allowed', '请求方法不被允许'], [408, 'Request Timeout', '请求超时'], [409, 'Conflict', '资源状态冲突'], [413, 'Content Too Large', '请求内容过大'], [415, 'Unsupported Media Type', '媒体类型不支持'], [422, 'Unprocessable Content', '内容语义校验失败'], [429, 'Too Many Requests', '请求频率过高'], [500, 'Internal Server Error', '服务器内部错误'], [502, 'Bad Gateway', '上游网关响应异常'], [503, 'Service Unavailable', '服务暂时不可用'], [504, 'Gateway Timeout', '上游网关超时'],
+    ] as const;
+    const httpStatusInput = root.querySelector<HTMLInputElement>('#http-status-input');
+    const httpStatusResults = root.querySelector<HTMLElement>('[data-http-status-results]');
+    root.querySelector('[data-http-status-search]')?.addEventListener('click', () => {
+      if (!httpStatusInput || !httpStatusResults) return;
+      const query = httpStatusInput.value.trim().toLocaleLowerCase('en-US');
+      const matches = httpStatuses.filter(([code, title, description]) => `${code} ${title} ${description}`.toLocaleLowerCase('en-US').includes(query));
+      httpStatusResults.replaceChildren();
+      matches.forEach(([code, title, description]) => {
+        const item = document.createElement('div'); const codeNode = document.createElement('strong'); const copy = document.createElement('span');
+        codeNode.textContent = String(code); copy.textContent = `${title} · ${description}`; item.append(codeNode, copy); httpStatusResults.append(item);
+      });
+      if (matches.length === 0) { const message = document.createElement('p'); message.textContent = '没有匹配的常见状态码。'; httpStatusResults.append(message); }
+      setStatus('[data-http-status-status]', `找到 ${matches.length} 条结果`);
+    });
+
+    const permissionInputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-permission]'));
+    const updatePermissions = (): void => {
+      const groups = ['u', 'g', 'o']; const symbols = ['r', 'w', 'x'];
+      const values = groups.map((group) => symbols.reduce((total, symbol, index) => {
+        const checked = permissionInputs.find((input) => input.dataset.permission === `${group}-${symbol}`)?.checked;
+        return total + (checked ? [4, 2, 1][index] : 0);
+      }, 0));
+      const symbolic = groups.flatMap((group) => symbols.map((symbol) => permissionInputs.find((input) => input.dataset.permission === `${group}-${symbol}`)?.checked ? symbol : '-')).join('');
+      const octal = values.join('');
+      const octalTarget = root.querySelector('[data-chmod-octal]'); const symbolicTarget = root.querySelector('[data-chmod-symbolic]');
+      if (octalTarget) octalTarget.textContent = octal; if (symbolicTarget) symbolicTarget.textContent = symbolic;
+      setStatus('[data-chmod-status]', `chmod ${octal} · ${symbolic}`);
+    };
+    permissionInputs.forEach((input) => input.addEventListener('change', updatePermissions));
+
+    const diffLeft = root.querySelector<HTMLTextAreaElement>('#diff-left');
+    const diffRight = root.querySelector<HTMLTextAreaElement>('#diff-right');
+    const diffOutput = root.querySelector<HTMLElement>('[data-diff-output]');
+    root.querySelector('[data-diff-compare]')?.addEventListener('click', () => {
+      if (!diffLeft || !diffRight || !diffOutput) return;
+      const leftLines = diffLeft.value.split(/\r?\n/);
+      const rightLines = diffRight.value.split(/\r?\n/);
+      const count = Math.max(leftLines.length, rightLines.length);
+      const fragment = document.createDocumentFragment();
+      let changes = 0;
+      diffOutput.replaceChildren();
+      for (let index = 0; index < count; index += 1) {
+        const left = leftLines[index]; const right = rightLines[index];
+        const row = document.createElement('div');
+        if (left === right) {
+          row.className = 'same'; row.textContent = `  ${String(index + 1).padStart(3, ' ')}  ${left ?? ''}`;
+        } else {
+          changes += 1; row.className = 'changed';
+          const removed = document.createElement('span'); removed.textContent = `- ${String(index + 1).padStart(3, ' ')}  ${left ?? ''}`;
+          const added = document.createElement('span'); added.textContent = `+ ${String(index + 1).padStart(3, ' ')}  ${right ?? ''}`;
+          row.append(removed, added);
+        }
+        fragment.append(row);
+      }
+      diffOutput.append(fragment);
+      setStatus('[data-diff-status]', changes === 0 ? '两段文本完全一致' : `发现 ${changes} 行差异`);
+    });
+
+    const textInput = root.querySelector<HTMLTextAreaElement>('#text-input');
+    textInput?.addEventListener('input', () => {
+      const value = textInput.value;
+      const words = value.trim() ? value.trim().split(/\s+|(?<=[\u4e00-\u9fff])(?=[\u4e00-\u9fff])/u).filter(Boolean).length : 0;
+      const values: Record<string, number> = {
+        '[data-stat-chars]': Array.from(value).length,
+        '[data-stat-words]': words,
+        '[data-stat-lines]': value ? value.split(/\r?\n/).length : 0,
+        '[data-stat-bytes]': new TextEncoder().encode(value).length,
+      };
+      Object.entries(values).forEach(([selector, count]) => { const target = root.querySelector(selector); if (target) target.textContent = String(count); });
+    });
+
+    const caseInput = root.querySelector<HTMLTextAreaElement>('#case-input');
+    const splitWords = (value: string): string[] => value
+      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .trim()
+      .split(/[\s_-]+/)
+      .filter(Boolean)
+      .map((word) => word.toLocaleLowerCase('en-US'));
+    root.querySelectorAll<HTMLButtonElement>('[data-case]').forEach((button) => button.addEventListener('click', () => {
+      if (!caseInput) return;
+      const words = splitWords(caseInput.value);
+      const capitalize = (word: string): string => word.charAt(0).toLocaleUpperCase('en-US') + word.slice(1);
+      const mode = button.dataset.case;
+      const converters: Record<string, () => string> = {
+        camel: () => words.map((word, index) => index === 0 ? word : capitalize(word)).join(''),
+        pascal: () => words.map(capitalize).join(''),
+        snake: () => words.join('_'),
+        kebab: () => words.join('-'),
+        upper: () => words.join(' ').toLocaleUpperCase('en-US'),
+        lower: () => words.join(' '),
+      };
+      caseInput.value = converters[mode ?? 'lower']();
+      setStatus('[data-case-status]', '转换完成');
+    }));
+
+    const jsonTypesInput = root.querySelector<HTMLTextAreaElement>('#json-types-input');
+    const jsonTypesOutput = root.querySelector<HTMLTextAreaElement>('#json-types-output');
+    const jsonTypesName = root.querySelector<HTMLInputElement>('#json-types-name');
+    const toTypeName = (value: string): string => {
+      const cleaned = value.replace(/[^a-zA-Z0-9_$]/g, ' ').split(/\s+/).filter(Boolean).map((part) => part.charAt(0).toLocaleUpperCase('en-US') + part.slice(1)).join('');
+      return /^[a-zA-Z_$]/.test(cleaned) ? cleaned : `Type${cleaned || 'Value'}`;
+    };
+    const inferType = (value: unknown, name: string, definitions: string[]): string => {
+      if (value === null) return 'null';
+      if (Array.isArray(value)) {
+        if (value.length === 0) return 'unknown[]';
+        const types = [...new Set(value.map((item) => inferType(item, `${name}Item`, definitions)))];
+        return types.length === 1 ? `${types[0]}[]` : `Array<${types.join(' | ')}>`;
+      }
+      if (typeof value === 'object') {
+        const typeName = toTypeName(name);
+        const properties = Object.entries(value as Record<string, unknown>).map(([key, item]) => {
+          const property = /^[a-zA-Z_$][\w$]*$/.test(key) ? key : JSON.stringify(key);
+          return `  ${property}: ${inferType(item, `${typeName}${toTypeName(key)}`, definitions)};`;
+        });
+        definitions.push(`export interface ${typeName} {\n${properties.join('\n')}\n}`);
+        return typeName;
+      }
+      return typeof value;
+    };
+    root.querySelector('[data-json-types-generate]')?.addEventListener('click', () => {
+      if (!jsonTypesInput || !jsonTypesOutput || !jsonTypesName) return;
+      try {
+        const definitions: string[] = [];
+        const rootName = toTypeName(jsonTypesName.value || 'Root');
+        const rootType = inferType(JSON.parse(jsonTypesInput.value), rootName, definitions);
+        if (!definitions.some((definition) => definition.startsWith(`export interface ${rootName} `))) definitions.push(`export type ${rootName} = ${rootType};`);
+        jsonTypesOutput.value = definitions.reverse().join('\n\n');
+        setStatus('[data-json-types-status]', 'TypeScript 类型生成完成');
+      } catch (error) { jsonTypesOutput.value = ''; setStatus('[data-json-types-status]', error instanceof Error ? error.message : 'JSON 格式无效', true); }
+    });
+
+    const queryInput = root.querySelector<HTMLTextAreaElement>('#query-input');
+    const queryJson = root.querySelector<HTMLTextAreaElement>('#query-json');
+    root.querySelector('[data-query-to-json]')?.addEventListener('click', () => {
+      if (!queryInput || !queryJson) return;
+      try {
+        const source = queryInput.value.trim().replace(/^[?#]/, '');
+        const result: Record<string, string | string[]> = {};
+        new URLSearchParams(source).forEach((value, key) => {
+          const current = result[key];
+          result[key] = current === undefined ? value : Array.isArray(current) ? [...current, value] : [current, value];
+        });
+        queryJson.value = JSON.stringify(result, null, 2);
+        setStatus('[data-query-status]', `已转换 ${Object.keys(result).length} 个参数名`);
+      } catch { queryJson.value = ''; setStatus('[data-query-status]', 'Query String 无法解析', true); }
+    });
+    root.querySelector('[data-json-to-query]')?.addEventListener('click', () => {
+      if (!queryInput || !queryJson) return;
+      try {
+        const parsed: unknown = JSON.parse(queryJson.value);
+        if (!parsed || Array.isArray(parsed) || typeof parsed !== 'object') throw new Error('JSON 必须是对象');
+        const params = new URLSearchParams();
+        Object.entries(parsed as Record<string, unknown>).forEach(([key, value]) => {
+          const values = Array.isArray(value) ? value : [value];
+          values.forEach((item) => {
+            if (item !== undefined) params.append(key, item === null ? '' : typeof item === 'object' ? JSON.stringify(item) : String(item));
+          });
+        });
+        queryInput.value = params.toString();
+        setStatus('[data-query-status]', `已生成 ${Array.from(params.keys()).length} 个参数`);
+      } catch (error) { queryInput.value = ''; setStatus('[data-query-status]', error instanceof Error ? error.message : 'JSON 格式无效', true); }
+    });
+
+    const ipv4Address = root.querySelector<HTMLInputElement>('#ipv4-address');
+    const ipv4Integer = root.querySelector<HTMLInputElement>('#ipv4-integer');
+    const parseIpv4 = (value: string): number[] | null => {
+      const parts = value.trim().split('.');
+      if (parts.length !== 4 || parts.some((part) => !/^\d{1,3}$/.test(part))) return null;
+      const octets = parts.map(Number);
+      return octets.every((octet) => octet >= 0 && octet <= 255) ? octets : null;
+    };
+    root.querySelector('[data-ipv4-to-integer]')?.addEventListener('click', () => {
+      if (!ipv4Address || !ipv4Integer) return;
+      const octets = parseIpv4(ipv4Address.value);
+      if (!octets) { setStatus('[data-ipv4-status]', '请输入有效的 IPv4 地址', true); return; }
+      ipv4Integer.value = String(octets.reduce((total, octet) => total * 256 + octet, 0));
+      setStatus('[data-ipv4-status]', 'IPv4 已转换为无符号整数');
+    });
+    root.querySelector('[data-integer-to-ipv4]')?.addEventListener('click', () => {
+      if (!ipv4Address || !ipv4Integer) return;
+      const value = Number(ipv4Integer.value.trim());
+      if (!Number.isInteger(value) || value < 0 || value > 0xffffffff) { setStatus('[data-ipv4-status]', '请输入 0–4294967295 范围内的整数', true); return; }
+      ipv4Address.value = [24, 16, 8, 0].map((shift) => Math.floor(value / 2 ** shift) % 256).join('.');
+      setStatus('[data-ipv4-status]', '无符号整数已转换为 IPv4');
+    });
+
+    const cronFrequency = root.querySelector<HTMLSelectElement>('#cron-frequency');
+    const cronTime = root.querySelector<HTMLInputElement>('#cron-time');
+    const cronWeekday = root.querySelector<HTMLSelectElement>('#cron-weekday');
+    const cronMonthday = root.querySelector<HTMLInputElement>('#cron-monthday');
+    const cronOutput = root.querySelector<HTMLTextAreaElement>('#cron-output');
+    const cronWeekdayField = root.querySelector<HTMLElement>('[data-cron-weekday]');
+    const cronMonthdayField = root.querySelector<HTMLElement>('[data-cron-monthday]');
+    const updateCronOptions = (): void => {
+      if (!cronFrequency || !cronWeekdayField || !cronMonthdayField) return;
+      cronWeekdayField.hidden = cronFrequency.value !== 'weekly';
+      cronMonthdayField.hidden = cronFrequency.value !== 'monthly';
+    };
+    const generateCron = (): void => {
+      if (!cronFrequency || !cronTime || !cronWeekday || !cronMonthday || !cronOutput) return;
+      const [hourText, minuteText] = cronTime.value.split(':');
+      const hour = Number(hourText); const minute = Number(minuteText);
+      if (!Number.isInteger(hour) || !Number.isInteger(minute)) { setStatus('[data-cron-status]', '请选择有效执行时间', true); return; }
+      const monthday = Math.min(31, Math.max(1, Number(cronMonthday.value) || 1));
+      cronMonthday.value = String(monthday);
+      const expressions: Record<string, string> = {
+        hourly: `${minute} * * * *`,
+        daily: `${minute} ${hour} * * *`,
+        weekly: `${minute} ${hour} * * ${cronWeekday.value}`,
+        monthly: `${minute} ${hour} ${monthday} * *`,
+      };
+      cronOutput.value = expressions[cronFrequency.value];
+      setStatus('[data-cron-status]', `已生成${cronFrequency.selectedOptions[0]?.textContent ?? ''}执行规则`);
+    };
+    cronFrequency?.addEventListener('change', () => { updateCronOptions(); generateCron(); });
+    root.querySelector('[data-cron-generate]')?.addEventListener('click', generateCron);
+    updateCronOptions(); generateCron();
+
+    const sqlInInput = root.querySelector<HTMLTextAreaElement>('#sql-in-input');
+    const sqlInOutput = root.querySelector<HTMLTextAreaElement>('#sql-in-output');
+    const sqlInDedupe = root.querySelector<HTMLInputElement>('#sql-in-dedupe');
+    root.querySelector('[data-sql-in-generate]')?.addEventListener('click', () => {
+      if (!sqlInInput || !sqlInOutput || !sqlInDedupe) return;
+      const type = root.querySelector<HTMLInputElement>('input[name="sql-in-type"]:checked')?.value ?? 'string';
+      let values = sqlInInput.value.split(/[\n,]+/).map((value) => value.trim()).filter(Boolean);
+      if (sqlInDedupe.checked) values = [...new Set(values)];
+      if (values.length === 0) { sqlInOutput.value = ''; setStatus('[data-sql-in-status]', '请输入至少一个值', true); return; }
+      if (type === 'number') {
+        if (values.some((value) => !/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value))) { sqlInOutput.value = ''; setStatus('[data-sql-in-status]', '数字模式包含无效数值', true); return; }
+        sqlInOutput.value = `(${values.join(', ')})`;
+      } else {
+        sqlInOutput.value = `(${values.map((value) => `'${value.replace(/'/g, "''")}'`).join(', ')})`;
+      }
+      setStatus('[data-sql-in-status]', `已生成 ${values.length} 个${type === 'number' ? '数字' : '字符串'}值`);
+    });
+
+    const httpTestMethod = root.querySelector<HTMLSelectElement>('#http-test-method');
+    const httpTestUrl = root.querySelector<HTMLInputElement>('#http-test-url');
+    const httpTestTimeout = root.querySelector<HTMLInputElement>('#http-test-timeout');
+    const httpTestHeaders = root.querySelector<HTMLTextAreaElement>('#http-test-headers');
+    const httpTestBody = root.querySelector<HTMLTextAreaElement>('#http-test-body');
+    const httpTestResponseHeaders = root.querySelector<HTMLTextAreaElement>('#http-test-response-headers');
+    const httpTestResponseBody = root.querySelector<HTMLTextAreaElement>('#http-test-response-body');
+    const httpTestSend = root.querySelector<HTMLButtonElement>('[data-http-test-send]');
+    const httpTestCancel = root.querySelector<HTMLButtonElement>('[data-http-test-cancel]');
+    const httpTestCode = root.querySelector<HTMLElement>('[data-http-test-code]');
+    const httpTestDuration = root.querySelector<HTMLElement>('[data-http-test-duration]');
+    const httpTestSize = root.querySelector<HTMLElement>('[data-http-test-size]');
+    let httpTestController: AbortController | null = null;
+    let httpTestTimedOut = false;
+
+    const setHttpRequestState = (isLoading: boolean): void => {
+      if (httpTestSend) { httpTestSend.disabled = isLoading; httpTestSend.textContent = isLoading ? '请求中…' : '发送请求'; }
+      if (httpTestCancel) httpTestCancel.disabled = !isLoading;
+    };
+    const resetHttpResponse = (): void => {
+      if (httpTestResponseHeaders) httpTestResponseHeaders.value = '';
+      if (httpTestResponseBody) httpTestResponseBody.value = '';
+      if (httpTestCode) httpTestCode.textContent = '—';
+      if (httpTestDuration) httpTestDuration.textContent = '—';
+      if (httpTestSize) httpTestSize.textContent = '—';
+    };
+    httpTestCancel?.addEventListener('click', () => httpTestController?.abort());
+    httpTestSend?.addEventListener('click', async () => {
+      if (!httpTestMethod || !httpTestUrl || !httpTestTimeout || !httpTestHeaders || !httpTestBody || !httpTestResponseHeaders || !httpTestResponseBody || !httpTestCode || !httpTestDuration || !httpTestSize) return;
+      resetHttpResponse();
+      try {
+        let url: URL;
+        try { url = new URL(httpTestUrl.value.trim()); }
+        catch { throw new Error('请输入包含协议的有效 URL，例如 https://api.example.com'); }
+        if (!['http:', 'https:'].includes(url.protocol)) throw new Error('仅支持 HTTP 或 HTTPS 地址');
+        const method = httpTestMethod.value;
+        const timeoutSeconds = Math.min(120, Math.max(1, Number(httpTestTimeout.value) || 15));
+        httpTestTimeout.value = String(timeoutSeconds);
+        const rawHeaders: unknown = httpTestHeaders.value.trim() ? JSON.parse(httpTestHeaders.value) : {};
+        if (!rawHeaders || Array.isArray(rawHeaders) || typeof rawHeaders !== 'object') throw new Error('请求头必须是 JSON 对象');
+        const headers = new Headers();
+        Object.entries(rawHeaders as Record<string, unknown>).forEach(([name, value]) => {
+          if (typeof value !== 'string') throw new Error(`请求头 ${name} 的值必须是字符串`);
+          headers.set(name, value);
+        });
+
+        httpTestController = new AbortController();
+        httpTestTimedOut = false;
+        const timeoutId = window.setTimeout(() => { httpTestTimedOut = true; httpTestController?.abort(); }, timeoutSeconds * 1000);
+        const startedAt = performance.now();
+        setHttpRequestState(true);
+        setStatus('[data-http-test-status]', `正在发送 ${method} 请求…`);
+        try {
+          const response = await fetch(url, {
+            method,
+            headers,
+            body: ['GET', 'HEAD'].includes(method) || !httpTestBody.value ? undefined : httpTestBody.value,
+            signal: httpTestController.signal,
+            credentials: 'omit',
+          });
+          const responseText = await response.text();
+          const duration = Math.round(performance.now() - startedAt);
+          let formattedBody = responseText;
+          if (responseText) {
+            try { formattedBody = JSON.stringify(JSON.parse(responseText), null, 2); } catch { /* 保留原始响应文本 */ }
+          }
+          httpTestCode.textContent = `${response.status} ${response.statusText || ''}`.trim();
+          httpTestDuration.textContent = `${duration} ms`;
+          httpTestSize.textContent = `${new TextEncoder().encode(responseText).byteLength} B`;
+          httpTestResponseHeaders.value = Array.from(response.headers.entries()).map(([name, value]) => `${name}: ${value}`).join('\n');
+          httpTestResponseBody.value = formattedBody;
+          setStatus('[data-http-test-status]', `请求完成：${response.ok ? '成功响应' : '服务器返回非成功状态'}`, !response.ok);
+        } finally {
+          window.clearTimeout(timeoutId);
+        }
+      } catch (error) {
+        const message = error instanceof DOMException && error.name === 'AbortError'
+          ? (httpTestTimedOut ? '请求超时，请检查接口地址或增大超时时间' : '请求已取消')
+          : error instanceof TypeError
+            ? '请求失败：请检查网络、HTTPS 混合内容及目标接口 CORS 配置'
+            : error instanceof Error ? error.message : '请求失败';
+        setStatus('[data-http-test-status]', message, true);
+      } finally {
+        httpTestController = null;
+        httpTestTimedOut = false;
+        setHttpRequestState(false);
+      }
+    });
+  }
+</script>
+
+<style>
+  /* dev-expert · anti-slop: P5 H5 E5 S5 R5 V4 */
+  .workbench { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 2rem; align-items: start; }
+  .sidebar { position: sticky; top: 1rem; padding: 1rem; border: 0.0625rem solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+  .sidebar-heading, .section-heading, .tool-panel header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .sidebar-heading { padding: 0.25rem 0.5rem 0.85rem; color: var(--color-muted); font-size: 0.82rem; }
+  .sidebar-heading strong { color: var(--color-accent); font-family: var(--font-mono); }
+  .category-list { display: grid; gap: 0.25rem; }
+  .category-button { width: 100%; min-height: 2.75rem; display: flex; align-items: center; justify-content: space-between; padding: 0.65rem 0.75rem; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-muted); cursor: pointer; font: inherit; text-align: left; }
+  .category-button:hover, .category-button.active { background: var(--color-surface-hover); color: var(--color-text); }
+  .category-button.active { box-shadow: inset 0.15rem 0 0 var(--color-accent); }
+  .category-button small { color: var(--color-muted); font-family: var(--font-mono); }
+  .privacy-note { margin-top: 1rem; padding: 1rem 0.75rem 0.25rem; border-top: 0.0625rem solid var(--color-border); }
+  .privacy-note strong { color: var(--color-accent); font-size: 0.8rem; }
+  .privacy-note p { margin: 0.35rem 0 0; color: var(--color-muted); font-size: 0.78rem; line-height: 1.55; }
+  .workspace { min-width: 0; }
+  .finder label, .tool-panel > label, .field-grid label { display: block; margin-bottom: 0.5rem; color: var(--color-muted); font-size: 0.8rem; font-weight: 700; }
+  .search-field { min-height: 3.5rem; display: flex; align-items: center; gap: 0.75rem; padding-inline: 1rem; border: 0.0625rem solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); }
+  .search-field:focus-within { border-color: var(--color-accent); box-shadow: 0 0 0 0.2rem var(--color-accent-soft); }
+  .search-field > span { color: var(--color-accent); font-size: 1.3rem; }
+  .search-field input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--color-text); font: inherit; }
+  kbd { padding: 0.2rem 0.45rem; border: 0.0625rem solid var(--color-border); border-radius: 0.3rem; color: var(--color-muted); font-family: var(--font-mono); font-size: 0.7rem; white-space: nowrap; }
+  .tool-catalogue { margin-top: 2.5rem; }
+  .section-heading { align-items: end; }
+  .section-heading h2 { margin: 0.2rem 0 0; font-family: var(--font-display); font-size: clamp(1.55rem, 4vw, 2.25rem); line-height: 1.1; }
+  .section-heading > p { margin: 0; color: var(--color-muted); font-family: var(--font-mono); font-size: 0.75rem; }
+  .tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1.25rem; }
+  .tool-card { min-width: 0; min-height: 7.5rem; display: grid; grid-template-columns: 2.8rem minmax(0, 1fr) auto; align-items: start; gap: 1rem; padding: 1.1rem; border: 0.0625rem solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text); cursor: pointer; font: inherit; text-align: left; transition: transform 150ms var(--ease-out), border-color 150ms var(--ease-out), background 150ms var(--ease-out); }
+  .tool-card:hover { transform: translateY(-0.15rem); border-color: var(--color-accent); background: var(--color-surface-hover); }
+  .tool-badge { width: 2.8rem; aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--color-accent-soft); color: var(--color-accent); font-family: var(--font-mono); font-weight: 800; }
+  .tool-copy { min-width: 0; }
+  .tool-copy strong { display: block; line-height: 1.35; }
+  .tool-copy small { display: block; margin-top: 0.45rem; color: var(--color-muted); line-height: 1.5; }
+  .tool-arrow { color: var(--color-muted); }
+  .empty-state { padding: 2rem; border: 0.0625rem dashed var(--color-border); border-radius: var(--radius); color: var(--color-muted); text-align: center; }
+  .tool-stage { scroll-margin-top: 1rem; margin-top: 1.5rem; }
+  .stage-empty, .tool-panel { border: 0.0625rem solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+  .stage-empty { min-height: 8rem; display: flex; align-items: center; gap: 1rem; padding: 1.5rem; color: var(--color-muted); }
+  .stage-empty > span { color: var(--color-accent); font-size: 2rem; }
+  .stage-empty p { margin: 0.25rem 0 0; font-size: 0.85rem; }
+  .tool-panel { padding: clamp(1rem, 3vw, 1.75rem); }
+  .tool-panel header { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 0.0625rem solid var(--color-border); }
+  .tool-panel header p { margin: 0; color: var(--color-accent); font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; }
+  .tool-panel h2 { margin: 0.15rem 0 0; font-family: var(--font-display); font-size: 1.55rem; }
+  button, input, textarea, select { font-family: var(--font-body); }
+  .tool-panel header button, .actions button { min-height: 2.75rem; padding: 0.6rem 0.9rem; border: 0.0625rem solid var(--color-border); border-radius: var(--radius-sm); background: transparent; color: var(--color-text); cursor: pointer; }
+  .tool-panel header button:hover, .actions button:hover { border-color: var(--color-accent); background: var(--color-surface-hover); }
+  .actions button.primary { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); font-weight: 800; }
+  textarea, .field-grid input, .field-grid select { width: 100%; border: 0.0625rem solid var(--color-border); border-radius: var(--radius-sm); outline: 0; background: var(--color-code); color: var(--color-text); font-family: var(--font-mono); font-size: 0.9rem; }
+  textarea { resize: vertical; padding: 1rem; line-height: 1.6; }
+  .field-grid input, .field-grid select { min-height: 3rem; padding-inline: 0.8rem; }
+  textarea:focus, .field-grid input:focus, .field-grid select:focus { border-color: var(--color-accent); box-shadow: 0 0 0 0.2rem var(--color-accent-soft); }
+  .option-group { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; margin: 1rem 0; padding: 1rem; border: 0.0625rem solid var(--color-border); border-radius: var(--radius-sm); }
+  .option-group legend { padding-inline: 0.35rem; color: var(--color-muted); font-size: 0.8rem; font-weight: 700; }
+  .option-group label { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2rem; font-size: 0.85rem; }
+  .option-group input { accent-color: var(--color-accent); }
+  .warning-note { display: flex; gap: 0.65rem; margin-bottom: 1rem; padding: 0.85rem 1rem; border: 0.0625rem solid var(--color-warning-border); border-radius: var(--radius-sm); background: var(--color-warning-soft); color: var(--color-warning); font-size: 0.82rem; }
+  .warning-note strong { flex: none; }
+  .regex-fields { grid-template-columns: minmax(0, 1fr) 8rem; }
+  .radix-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1rem; }
+  .radix-results div { min-width: 0; padding: 0.85rem; border: 0.0625rem solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-code); }
+  .radix-results span, .radix-results code { display: block; }
+  .radix-results span { color: var(--color-muted); font-family: var(--font-mono); font-size: 0.7rem; }
+  .radix-results code { overflow-wrap: anywhere; margin-top: 0.35rem; color: var(--color-accent); font-family: var(--font-mono); }
+  .color-preview { min-height: 5rem; margin-top: 1rem; border: 0.0625rem solid var(--color-border); border-radius: var(--radius-sm); background: var(--preview-color, var(--color-accent)); }
+  .capacity-results { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .url-parts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1rem; }
+  .url-parts-grid div { min-width: 0; padding: 0.8rem; border: 0.0625rem solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-code); }
+  .url-parts-grid span, .url-parts-grid code { display: block; }
+  .url-parts-grid span { color: var(--color-muted); font-size: 0.72rem; }
+  .url-parts-grid code { overflow-wrap: anywhere; margin-top: 0.3rem; color: var(--color-accent); font-family: var(--font-mono); }
+  .diff-output { overflow-x: auto; margin-top: 1rem; padding: 0.75rem; border: 0.0625rem solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-code); font-family: var(--font-mono); font-size: 0.8rem; white-space: pre; }
+  .diff-output p { margin: 0; color: var(--color-muted); }
+  .diff-output div { min-width: max-content; padding: 0.2rem 0.4rem; }
+  .diff-output .same { color: var(--color-muted); }
+  .diff-output .changed { display: grid; gap: 0.1rem; background: var(--color-diff-soft); }
+  .diff-output .changed span:first-child { color: var(--color-error); }
+  .diff-output .changed span:last-child { color: var(--color-success); }
+  .status-list { display: grid; gap: 0.5rem; margin-top: 1rem; }
+  .status-list > div { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: 0.75rem; padding: 0.7rem 0.85rem; border: 0.0625rem solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-code); }
+  .status-list strong { color: var(--color-accent); font-family: var(--font-mono); }
+  .status-list span, .status-list p { color: var(--color-muted); }
+  .status-list p { margin: 0; }
+  .permission-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+  .permission-grid > div { padding: 1rem; border: 0.0625rem solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-code); }
+  .permission-grid strong { display: block; margin-bottom: 0.6rem; }
+  .permission-grid label { display: flex; align-items: center; gap: 0.45rem; min-height: 2rem; color: var(--color-muted); font-size: 0.82rem; }
+  .permission-grid input { accent-color: var(--color-accent); }
+  .permission-result { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1rem; }
+  .permission-result div { padding: 1rem; border: 0.0625rem solid var(--color-border); border-radius: var(--radius-sm); }
+  .permission-result span, .permission-result strong { display: block; }
+  .permission-result span { color: var(--color-muted); font-size: 0.72rem; }
+  .permission-result strong { margin-top: 0.3rem; color: var(--color-accent); font-family: var(--font-mono); font-size: 1.25rem; }
+  .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .field-grid.compact { grid-template-columns: minmax(0, 14rem); }
+  .http-request-line { display: grid; grid-template-columns: 8rem minmax(0, 1fr) 8rem; gap: 1rem; margin-bottom: 1rem; }
+  .http-request-line label { display: block; margin-bottom: 0.5rem; color: var(--color-muted); font-size: 0.8rem; font-weight: 700; }
+  .http-request-line input, .http-request-line select { width: 100%; min-height: 3rem; padding-inline: 0.8rem; border: 0.0625rem solid var(--color-border); border-radius: var(--radius-sm); outline: 0; background: var(--color-code); color: var(--color-text); font-family: var(--font-mono); }
+  .http-request-line input:focus, .http-request-line select:focus { border-color: var(--color-accent); box-shadow: 0 0 0 0.2rem var(--color-accent-soft); }
+  .http-response-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-block: 1rem; }
+  .http-response-summary div { min-width: 0; padding: 0.85rem; border: 0.0625rem solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-code); }
+  .http-response-summary span, .http-response-summary strong { display: block; }
+  .http-response-summary span { color: var(--color-muted); font-size: 0.72rem; }
+  .http-response-summary strong { overflow-wrap: anywhere; margin-top: 0.3rem; color: var(--color-accent); font-family: var(--font-mono); }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+  .actions button:disabled { cursor: not-allowed; opacity: 0.5; }
+  .status { min-height: 1.5rem; margin: 0.8rem 0 0; color: var(--color-muted); font-size: 0.8rem; }
+  .status[data-state='success'] { color: var(--color-success); }
+  .status[data-state='error'] { color: var(--color-error); }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1rem; }
+  .stats div { padding: 1rem; border: 0.0625rem solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-code); }
+  .stats strong, .stats span { display: block; }
+  .stats strong { color: var(--color-accent); font-family: var(--font-mono); font-size: 1.35rem; }
+  .stats span { margin-top: 0.25rem; color: var(--color-muted); font-size: 0.75rem; }
+  [hidden] { display: none !important; }
+  @media (max-width: 52rem) { .workbench { grid-template-columns: 1fr; } .sidebar { position: static; } .category-list { display: flex; overflow-x: auto; padding-bottom: 0.25rem; } .category-button { width: auto; min-width: max-content; gap: 1rem; } .privacy-note { display: none; } }
+  @media (max-width: 38rem) { .tool-grid, .field-grid, .url-parts-grid, .permission-grid, .http-request-line { grid-template-columns: 1fr; } .capacity-results, .http-response-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .section-heading { align-items: flex-start; flex-direction: column; } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } kbd { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .tool-card { transition: opacity 100ms var(--ease-out); } .tool-card:hover { transform: none; } }
+</style>

@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="搜索" description="搜索博客中的技术文章。">
+  <section class="site-shell page" data-pagefind-ignore>
+    <p class="eyebrow">Search</p><h1>搜索文章</h1>
+    <p class="muted">输入关键词，搜索标题与正文内容。</p>
+    <div id="search"></div>
+    <noscript>站内搜索需要启用 JavaScript。</noscript>
+  </section>
+  <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.PagefindUI) new window.PagefindUI({ element: '#search', showSubResults: true, resetStyles: false });
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .page { min-height: 34rem; padding-block: 5rem; }
+  h1 { margin: 0.5rem 0; font-size: clamp(2.6rem, 7vw, 5rem); letter-spacing: -0.05em; }
+  #search { max-width: 48rem; margin-top: 2rem; }
+  :global(.pagefind-ui) { --pagefind-ui-primary: var(--color-accent); --pagefind-ui-text: var(--color-text); --pagefind-ui-background: var(--color-surface); --pagefind-ui-border: var(--color-border); --pagefind-ui-tag: var(--color-surface-hover); }
+</style>

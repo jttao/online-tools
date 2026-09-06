@@ -1,0 +1,22 @@
+---
+import { SITE } from '../consts';
+const year = new Date().getFullYear();
+---
+
+<footer>
+  <div class="site-shell inner">
+    <p>© {year} {SITE.author} · 实用工具与技术文章</p>
+    <div>
+      <a href="/rss.xml">RSS</a>
+      <a href="https://github.com/" rel="me noreferrer">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer { margin-top: 5rem; border-top: 0.0625rem solid var(--color-border); color: var(--color-muted); }
+  .inner { min-height: 6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: 0.9rem; }
+  .inner div { display: flex; gap: 1rem; }
+  a:hover { color: var(--color-accent); }
+  @media (max-width: 38rem) { .inner { align-items: flex-start; flex-direction: column; justify-content: center; } }
+</style>

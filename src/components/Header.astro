@@ -1,0 +1,40 @@
+---
+import { SITE } from '../consts';
+
+const pathname = Astro.url.pathname;
+const links = [
+  { href: '/', label: '工具箱' },
+  { href: '/blog/', label: '技术文章' },
+  { href: '/tags/', label: '文章标签' },
+  { href: '/search/', label: '文章搜索' },
+];
+---
+
+<header class="header">
+  <div class="site-shell inner">
+    <a class="brand" href="/" aria-label={`${SITE.title}首页`}>
+      <span aria-hidden="true">&lt;/&gt;</span>
+      <strong>{SITE.title}</strong>
+    </a>
+    <nav aria-label="主导航">
+      {links.map((link) => (
+        <a href={link.href} aria-current={pathname === link.href ? 'page' : undefined}>{link.label}</a>
+      ))}
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header { border-bottom: 0.0625rem solid var(--color-border); background: color-mix(in oklch, var(--color-bg) 92%, transparent); }
+  .inner { min-height: 4rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+  .brand { display: flex; align-items: center; gap: 0.65rem; white-space: nowrap; }
+  .brand span { color: var(--color-accent); font-family: var(--font-mono); }
+  nav { display: flex; align-items: center; gap: 0.25rem; }
+  nav a { min-height: 2.75rem; display: inline-flex; align-items: center; padding-inline: 0.85rem; border-radius: 0.5rem; color: var(--color-muted); white-space: nowrap; }
+  nav a:hover, nav a[aria-current='page'] { background: var(--color-surface); color: var(--color-text); }
+  @media (max-width: 38rem) {
+    .inner { align-items: flex-start; flex-direction: column; padding-block: 0.8rem; gap: 0.5rem; }
+    nav { width: 100%; overflow-x: auto; }
+    nav a { padding-inline: 0.7rem; }
+  }
+</style>
