@@ -1,0 +1,317 @@
+<!doctype html>
+<!--
+  沙粒物语 · 隐私政策（独立页面）
+  ============================================
+  本文件为完全独立的静态页面，位于 public/ 目录：
+  - 不引用站点的布局、样式、导航或页脚
+  - 不进入站点 sitemap、站内搜索（data-pagefind-ignore）与搜索引擎索引（noindex）
+  - 仅通过本文件的直接链接访问，站点上无任何入口
+
+  上线前请替换以下占位信息：
+  1. 运营主体名称（搜索 "运营主体"）
+  2. 隐私联系邮箱（搜索 "@"）
+  3. 生效日期 / 更新日期 / 版本号（如需调整）
+  ============================================
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="description" content="沙粒物语隐私政策——说明我们如何收集、使用、存储与保护玩家个人信息，以及玩家所拥有的相关权利。" />
+  <title>隐私政策 · 沙粒物语</title>
+  <style>
+    :root {
+      --bg: #171310;
+      --surface: #221c17;
+      --surface-2: #2a231d;
+      --border: #3a3129;
+      --text: #f2e9dc;
+      --muted: #b5a794;
+      --faint: #8a7e6f;
+      --accent: #d9a05b;
+      --accent-soft: rgba(217, 160, 91, 0.12);
+      --warn: #e0b341;
+      --reading: 46rem;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .shell { width: min(100% - 3rem, 72rem); margin-inline: auto; }
+
+    /* 独立品牌条 —— 只显示游戏信息，不含任何站点入口 */
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: rgba(23, 19, 16, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 4.25rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.7rem; }
+    .brand-mark {
+      width: 2.2rem;
+      height: 2.2rem;
+      display: grid;
+      place-items: center;
+      border-radius: 0.6rem;
+      background: linear-gradient(145deg, #d9a05b, #9c6b34);
+      color: #1b1409;
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: 0 2px 14px rgba(217, 160, 91, 0.25);
+    }
+    .brand-name { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.02em; }
+    .brand-sub { font-size: 0.72rem; color: var(--faint); letter-spacing: 0.14em; text-transform: uppercase; }
+    .doc-chip {
+      padding: 0.35rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Hero */
+    .hero { border-bottom: 1px solid var(--border); background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%); }
+    .hero-inner { padding-block: 3.5rem 2.75rem; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--accent); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; }
+    .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent); }
+    h1 { margin: 0.9rem 0 0; font-size: clamp(2.4rem, 6vw, 3.6rem); line-height: 1.08; letter-spacing: -0.03em; }
+    .lead { max-width: 44rem; margin: 1.15rem 0 0; color: var(--muted); line-height: 1.85; }
+    .meta { display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 1.9rem 0 0; }
+    .meta > div { min-width: 11.5rem; padding: 0.8rem 1rem; border: 1px solid var(--border); border-radius: 0.7rem; background: var(--surface); }
+    .meta dt { color: var(--faint); font-size: 0.75rem; }
+    .meta dd { margin: 0.3rem 0 0; font-size: 0.92rem; font-weight: 500; }
+    .meta dd.accent { color: var(--accent); }
+
+    /* 双栏 */
+    .layout { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 3.5rem; padding-block: 3.25rem 1rem; }
+    .toc { position: sticky; top: 5.5rem; align-self: start; }
+    .toc-title { margin: 0 0 0.8rem; color: var(--accent); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; }
+    .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; }
+    .toc a { display: flex; align-items: baseline; gap: 0.65rem; padding: 0.45rem 0.6rem; border-radius: 0.5rem; color: var(--muted); font-size: 0.85rem; text-decoration: none; transition: background .15s, color .15s; }
+    .toc a:hover { background: var(--surface); color: var(--text); }
+    .toc .num { color: var(--accent); font-size: 0.72rem; font-variant-numeric: tabular-nums; }
+    .notice { margin-top: 1.5rem; padding: 0.9rem; border: 1px solid var(--border); border-radius: 0.7rem; background: var(--surface); }
+    .notice-title { margin: 0 0 0.35rem; color: var(--warn); font-size: 0.8rem; font-weight: 700; }
+    .notice p:last-child { margin: 0; color: var(--muted); font-size: 0.78rem; line-height: 1.7; }
+
+    /* 正文 */
+    .body { max-width: var(--reading); }
+    .body section { scroll-margin-top: 5.5rem; padding-bottom: 2.2rem; margin-bottom: 2.2rem; border-bottom: 1px solid var(--border); }
+    .body section:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+    .body h2 { display: flex; align-items: baseline; gap: 0.8rem; margin: 0 0 1rem; font-size: 1.35rem; line-height: 1.35; }
+    .body h2 .num { color: var(--accent); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+    .body p { margin: 0 0 0.9rem; color: var(--muted); line-height: 1.9; }
+    .body section > p:last-child { margin-bottom: 0; }
+
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; margin-top: 1.3rem; }
+    .card { padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: 0.7rem; background: var(--surface); }
+    .card h3 { margin: 0 0 0.4rem; font-size: 0.92rem; }
+    .card p { margin: 0; font-size: 0.83rem; line-height: 1.7; }
+
+    .contact { margin-top: 1.3rem; padding: 1.15rem 1.3rem; border: 1px solid var(--border); border-radius: 0.7rem; background: var(--surface); }
+    .contact p { margin: 0 0 0.55rem; font-size: 0.9rem; }
+    .contact p:last-child { margin-bottom: 0; }
+    .contact .label { display: inline-block; min-width: 6.5rem; color: var(--faint); }
+
+    /* 页脚 —— 仅游戏运营方，无站点链接 */
+    footer { margin-top: 3rem; border-top: 1px solid var(--border); }
+    .foot-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 5.5rem; color: var(--faint); font-size: 0.82rem; }
+    .foot-brand { display: flex; align-items: center; gap: 0.55rem; }
+    .foot-dot { width: 1.5rem; height: 1.5rem; display: grid; place-items: center; border-radius: 0.4rem; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 0.8rem; }
+
+    @media (max-width: 60rem) {
+      .layout { grid-template-columns: 1fr; gap: 2rem; }
+      .toc { position: static; }
+      .toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .notice { max-width: 30rem; }
+    }
+    @media (max-width: 40rem) {
+      .shell { width: min(100% - 2rem, 72rem); }
+      .hero-inner { padding-block: 2.5rem 2rem; }
+      .meta > div { min-width: 100%; }
+      .cards { grid-template-columns: 1fr; }
+      .toc ol { grid-template-columns: 1fr; }
+      .doc-chip { display: none; }
+    }
+  </style>
+</head>
+<body data-pagefind-ignore>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">沙</span>
+        <span>
+          <span class="brand-name">沙粒物语</span><br />
+          <span class="brand-sub">Shali Story</span>
+        </span>
+      </div>
+      <span class="doc-chip">隐私政策 · 法律条款</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="shell hero-inner">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span>PRIVACY POLICY · 隐私政策</p>
+      <h1>隐私政策</h1>
+      <p class="lead">
+        沙粒物语尊重并保护每一位玩家的隐私。本政策说明我们在您下载、安装和使用沙粒物语游戏及相关服务时，如何收集、使用、存储与保护您的个人信息，以及您依法享有的相关权利。
+      </p>
+      <dl class="meta">
+        <div><dt>生效日期</dt><dd>2026 年 12 月 17 日</dd></div>
+        <div><dt>最近更新</dt><dd>2026 年 12 月 17 日</dd></div>
+        <div><dt>当前版本</dt><dd class="accent">v1.0 · 沙粒物语</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="shell layout">
+    <aside class="toc" aria-label="政策目录">
+      <p class="toc-title">目录</p>
+      <nav>
+        <ol>
+          <li><a href="#intro"><span class="num">01</span>引言与适用范围</a></li>
+          <li><a href="#collect"><span class="num">02</span>我们收集的信息</a></li>
+          <li><a href="#usage"><span class="num">03</span>信息的使用方式</a></li>
+          <li><a href="#share"><span class="num">04</span>信息共享与第三方 SDK</a></li>
+          <li><a href="#storage"><span class="num">05</span>Cookie 与本地存储</a></li>
+          <li><a href="#security"><span class="num">06</span>数据安全与存储</a></li>
+          <li><a href="#minors"><span class="num">07</span>未成年人保护与防沉迷</a></li>
+          <li><a href="#purchase"><span class="num">08</span>虚拟物品与充值</a></li>
+          <li><a href="#rights"><span class="num">09</span>您的权利</a></li>
+          <li><a href="#contact"><span class="num">10</span>政策更新与联系我们</a></li>
+        </ol>
+      </nav>
+      <div class="notice">
+        <p class="notice-title">未成年玩家须知</p>
+        <p>未满 18 周岁的玩家应在监护人陪同下阅读本政策，并完成实名认证后方可进入游戏。</p>
+      </div>
+    </aside>
+
+    <div class="body">
+      <section id="intro">
+        <h2><span class="num">01</span>引言与适用范围</h2>
+        <p>
+          本政策适用于沙粒物语游戏客户端、官方服务器及其相关服务（以下统称“本游戏”）。本游戏由独立运营主体（以下简称“我们”）负责运营，与任何其他网站或平台相互独立。我们依据《中华人民共和国个人信息保护法》《网络安全法》《未成年人保护法》及《关于进一步严格管理切实防止未成年人沉迷网络游戏的通知》等法律法规，遵循合法、正当、必要和诚信的原则处理您的个人信息。
+        </p>
+        <p>
+          请您在下载、安装或使用本游戏前仔细阅读并理解本政策。您的下载、安装、注册、登录或继续使用行为，均视为您已阅读并同意本政策及后续更新版本。若您不同意本政策的任何条款，请停止使用本游戏。
+        </p>
+      </section>
+
+      <section id="collect">
+        <h2><span class="num">02</span>我们收集的信息</h2>
+        <p>为提供、维护和优化游戏体验，我们可能在您使用本游戏时收集以下类型的信息：</p>
+        <div class="cards">
+          <div class="card"><h3>账号与身份信息</h3><p>昵称、头像、手机号或邮箱，以及实名认证所需的姓名与证件信息（仅用于合规校验）。</p></div>
+          <div class="card"><h3>设备与技术信息</h3><p>设备型号、操作系统版本、IP 地址、设备标识符、网络环境与崩溃日志，用于兼容适配和安全风控。</p></div>
+          <div class="card"><h3>游戏行为数据</h3><p>登录时间、关卡进度、操作与交互记录、成就数据，用于进度同步、反作弊与玩法优化。</p></div>
+          <div class="card"><h3>交易与支付信息</h3><p>订单号、充值金额与时间，由第三方支付渠道处理，我们不存储您的完整银行卡号或支付密码。</p></div>
+        </div>
+        <p>
+          我们仅收集实现上述目的所必需的信息。对于敏感个人信息（如实名信息），我们会在取得您的单独同意后处理，并采取严格的保护措施。
+        </p>
+      </section>
+
+      <section id="usage">
+        <h2><span class="num">03</span>信息的使用方式</h2>
+        <p>
+          我们将收集的信息用于：创建与管理游戏账号、同步与保存游戏进度、提供并维护游戏功能、处理充值与订单、进行故障诊断与安全风控、防范作弊与违规行为、优化关卡与难度设计，以及在获得您的同意后推送活动与版本通知。
+        </p>
+        <p>
+          我们不会将您的个人信息用于本政策未载明的其他目的。如需用于新的目的，我们会事先以显著方式告知并再次征得您的同意。
+        </p>
+      </section>
+
+      <section id="share">
+        <h2><span class="num">04</span>信息共享与第三方 SDK</h2>
+        <p>
+          我们不会出售您的个人信息。仅在以下情形中，我们会与第三方共享必要信息：接入支付渠道完成交易、接入经审查的统计分析或崩溃上报 SDK 以改善游戏体验、依法律法规或有权机关要求提供。所有合作方均须签署保密协议，并遵守与本政策同等的数据保护标准。
+        </p>
+        <p>
+          本游戏可能集成第三方 SDK，其会在必要范围内收集设备标识、网络信息等数据。我们会在游戏内或本政策中列明主要 SDK 的名称、用途及数据处理方式，您可以据此了解并管理相关授权。
+        </p>
+      </section>
+
+      <section id="storage">
+        <h2><span class="num">05</span>Cookie 与本地存储</h2>
+        <p>
+          为保存登录状态、语言偏好和游戏设置，我们可能使用 Cookie、本地缓存或类似技术。您可以通过浏览器或设备设置清除这些数据，但这可能导致部分功能（如自动登录、进度缓存）无法正常使用。我们不使用此类技术进行跨站广告追踪。
+        </p>
+      </section>
+
+      <section id="security">
+        <h2><span class="num">06</span>数据安全与存储</h2>
+        <p>
+          我们采用加密传输（HTTPS/TLS）、访问控制、数据脱敏等合理的技术与管理措施保护您的信息。您的个人信息原则上存储于中华人民共和国境内。数据仅在与本游戏目的相关的必要期限内保留；期限届满后，我们将依法删除或进行匿名化处理。
+        </p>
+      </section>
+
+      <section id="minors">
+        <h2><span class="num">07</span>未成年人保护与防沉迷</h2>
+        <p>
+          我们严格落实国家关于未成年人网络保护与防沉迷的各项要求。未满 18 周岁的玩家须在监护人同意下使用本游戏，并完成实名认证。我们将依据相关规定对未成年人的游戏时长、时段与充值金额进行限制。
+        </p>
+        <p>
+          若我们发现在未取得监护人同意的情况下收集了未成年人个人信息，将尽快删除相关数据。监护人如需处理未成年人相关事宜，可通过下方联系方式与我们取得联系。
+        </p>
+      </section>
+
+      <section id="purchase">
+        <h2><span class="num">08</span>虚拟物品与充值</h2>
+        <p>
+          本游戏内的虚拟物品、道具与货币仅用于游戏内使用，不具有法定货币属性，不可兑换为现金。充值与交易通过第三方支付渠道完成，我们仅记录必要的订单信息用于核对与售后服务。未成年人充值受法定限额约束，超额充值可按相关规定申请处理。
+        </p>
+      </section>
+
+      <section id="rights">
+        <h2><span class="num">09</span>您的权利</h2>
+        <p>
+          您有权访问、更正、删除您的个人信息，撤回此前授予的同意，注销游戏账号，或要求我们说明信息处理规则。您可通过下方联系方式提出申请，我们将在核验您的身份后于 15 个工作日内予以响应。法律法规另有规定的除外。
+        </p>
+      </section>
+
+      <section id="contact">
+        <h2><span class="num">10</span>政策更新与联系我们</h2>
+        <p>
+          因法律法规变更或游戏运营调整，我们可能适时修订本政策。更新后的版本将在本页面发布并标明生效日期；涉及重大变更时，我们将通过游戏内公告等方式另行通知您。
+        </p>
+        <p>如您对本政策有任何疑问、意见或投诉，欢迎通过以下方式与我们联系：</p>
+        <div class="contact">
+          <p><span class="label">运营主体</span>沙粒物语运营团队（请替换为实际主体名称）</p>
+          <p><span class="label">隐私专员邮箱</span>privacy@shali-story.example.com</p>
+          <p><span class="label">联系地址</span>（请填写实际通讯地址）</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <div class="shell foot-inner">
+      <div class="foot-brand">
+        <span class="foot-dot" aria-hidden="true">沙</span>
+        <span>© 2026 沙粒物语 · 隐私政策</span>
+      </div>
+      <span>本页为沙粒物语独立法律文档</span>
+    </div>
+  </footer>
+</body>
+</html>
