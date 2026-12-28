@@ -1201,13 +1201,11 @@ const categories = ['全部', ...new Set(tools.map((tool) => tool.category))];
       webp: { mime: 'image/webp', ext: 'webp' },
     };
 
+    // worker 以 .js 后缀自托管：nginx 默认不识别 .mjs，会按 application/octet-stream 返回导致模块脚本加载失败
     const loadPdfJs = async (): Promise<PdfModule> => {
       if (!pdfModule) {
-        const [lib, worker] = await Promise.all([
-          import('pdfjs-dist'),
-          import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
-        ]);
-        lib.GlobalWorkerOptions.workerSrc = worker.default;
+        const lib = await import('pdfjs-dist');
+        lib.GlobalWorkerOptions.workerSrc = `${pdfAssetBase}pdf.worker.min.js`;
         pdfModule = lib;
       }
       return pdfModule;
