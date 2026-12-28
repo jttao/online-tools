@@ -30,6 +30,7 @@ const tools = [
   { id: 'aes', name: 'AES-GCM 加解密', category: '安全', description: '使用口令在本地加密或解密文本。', badge: 'AES' },
   { id: 'rsa', name: 'RSA-OAEP 加解密', category: '安全', description: '生成 RSA 密钥并加解密短文本。', badge: 'RSA' },
   { id: 'hmac', name: 'HMAC 签名验签', category: '安全', description: '使用共享密钥生成或验证消息签名。', badge: 'MAC' },
+  { id: 'pdf-image', name: 'PDF 转图片', category: '转换', description: '上传 PDF 并逐页转换为 PNG、JPG 或 WebP 后下载。', badge: 'PDF' },
 ] as const;
 
 const categories = ['全部', ...new Set(tools.map((tool) => tool.category))];
@@ -345,6 +346,27 @@ const categories = ['全部', ...new Set(tools.map((tool) => tool.category))];
         <label for="hmac-signature">签名（Base64）</label><textarea id="hmac-signature" rows="4" placeholder="生成后可复制，或粘贴待验证签名"></textarea>
         <div class="actions"><button class="primary" type="button" data-hmac-sign>生成签名</button><button type="button" data-hmac-verify>验证签名</button><button type="button" data-copy="hmac-signature">复制签名</button></div>
         <p class="status" data-hmac-status>使用 HMAC-SHA-256；密钥和消息仅在浏览器内处理</p>
+      </article>
+
+      <article class="tool-panel" data-panel="pdf-image" hidden>
+        <header><div><p>转换</p><h2>PDF 转图片</h2></div><button type="button" data-close>关闭</button></header>
+        <div class="warning-note"><strong>本地处理</strong><span>PDF 只在当前浏览器内解析和渲染，不会上传服务器。文件较大或页数较多时需要等待片刻。</span></div>
+        <div class="pdf-drop" data-pdf-drop>
+          <input id="pdf-image-file" type="file" accept="application/pdf,.pdf" data-pdf-file />
+          <label for="pdf-image-file">
+            <strong>点击选择或拖入 PDF 文件</strong>
+            <span data-pdf-file-info>支持单个 PDF，最大 100 MB</span>
+          </label>
+        </div>
+        <div class="field-grid pdf-options">
+          <div><label for="pdf-image-mode">转换方式</label><select id="pdf-image-mode" data-pdf-mode><option value="separate" selected>逐页导出（多页打包 ZIP）</option><option value="merge">合并为一张长图</option></select></div>
+          <div><label for="pdf-image-format">输出格式</label><select id="pdf-image-format" data-pdf-format><option value="png" selected>PNG（无损）</option><option value="jpeg">JPG（体积小）</option><option value="webp">WebP（高压缩）</option></select></div>
+          <div><label for="pdf-image-scale">清晰度</label><select id="pdf-image-scale" data-pdf-scale><option value="1">标准（1× · 72 DPI）</option><option value="2" selected>高清（2× · 144 DPI）</option><option value="3">超清（3× · 216 DPI）</option></select></div>
+          <div><label for="pdf-image-quality">图片质量（JPG / WebP）</label><select id="pdf-image-quality" data-pdf-quality><option value="0.8">较小（80%）</option><option value="0.92" selected>推荐（92%）</option><option value="1">最高（100%）</option></select></div>
+        </div>
+        <div class="actions"><button class="primary" type="button" data-pdf-convert disabled>转换并下载</button><button type="button" data-pdf-zip hidden>下载全部（ZIP）</button><button type="button" data-pdf-reset>清空</button></div>
+        <p class="status" data-pdf-status>请选择 PDF 文件；转换完成后自动下载（多页默认打包 ZIP，也可合并为长图）</p>
+        <div class="pdf-results" data-pdf-results hidden></div>
       </article>
     </section>
   </div>
@@ -1146,6 +1168,494 @@ const categories = ['全部', ...new Set(tools.map((tool) => tool.category))];
         setStatus('[data-hmac-status]', valid ? '签名有效：消息与共享密钥匹配' : '签名无效：消息、密钥或签名不匹配', !valid);
       } catch (error) { setStatus('[data-hmac-status]', error instanceof Error ? error.message : '签名格式无效', true); }
     });
+
+    const pdfFileInput = root.querySelector<HTMLInputElement>('[data-pdf-file]');
+    const pdfDrop = root.querySelector<HTMLElement>('[data-pdf-drop]');
+    const pdfFileInfo = root.querySelector<HTMLElement>('[data-pdf-file-info]');
+    const pdfMode = root.querySelector<HTMLSelectElement>('[data-pdf-mode]');
+    const pdfFormat = root.querySelector<HTMLSelectElement>('[data-pdf-format]');
+    const pdfScale = root.querySelector<HTMLSelectElement>('[data-pdf-scale]');
+    const pdfQuality = root.querySelector<HTMLSelectElement>('[data-pdf-quality]');
+    const pdfConvert = root.querySelector<HTMLButtonElement>('[data-pdf-convert]');
+    const pdfZip = root.querySelector<HTMLButtonElement>('[data-pdf-zip]');
+    const pdfReset = root.querySelector<HTMLButtonElement>('[data-pdf-reset]');
+    const pdfResultsBox = root.querySelector<HTMLElement>('[data-pdf-results]');
+    const PDF_DEFAULT_STATUS = '请选择 PDF 文件；转换完成后自动下载（多页默认打包 ZIP，也可合并为长图）';
+    const PDF_DEFAULT_INFO = '支持单个 PDF，最大 100 MB';
+    type PdfOutput = { name: string; label: string; blob: Blob; url: string };
+    type PdfModule = typeof import('pdfjs-dist');
+
+    let pdfModule: PdfModule | null = null;
+    let pdfDoc: import('pdfjs-dist').PDFDocumentProxy | null = null;
+    let pdfTask: import('pdfjs-dist').PDFDocumentLoadingTask | null = null;
+    let pdfFile: File | null = null;
+    let pdfResults: PdfOutput[] = [];
+    let pdfJob = 0;
+    let pdfLoading = 0;
+    let pdfBusy = false;
+
+    const pdfAssetBase = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}pdfjs/`;
+    const pdfFormats: Record<string, { mime: string; ext: string }> = {
+      png: { mime: 'image/png', ext: 'png' },
+      jpeg: { mime: 'image/jpeg', ext: 'jpg' },
+      webp: { mime: 'image/webp', ext: 'webp' },
+    };
+
+    const loadPdfJs = async (): Promise<PdfModule> => {
+      if (!pdfModule) {
+        const [lib, worker] = await Promise.all([
+          import('pdfjs-dist'),
+          import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+        ]);
+        lib.GlobalWorkerOptions.workerSrc = worker.default;
+        pdfModule = lib;
+      }
+      return pdfModule;
+    };
+
+    const formatFileSize = (bytes: number): string => {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+    };
+
+    const pdfBaseName = (): string => {
+      const raw = (pdfFile?.name ?? 'document').replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]+/g, '_').trim();
+      return raw || 'document';
+    };
+
+    const supportsImageType = (mime: string): boolean => {
+      const probe = document.createElement('canvas');
+      probe.width = 1;
+      probe.height = 1;
+      return probe.toDataURL(mime).startsWith(`data:${mime}`);
+    };
+
+    const triggerDownload = (blob: Blob, filename: string): void => {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+    };
+
+    const setPdfControlsDisabled = (disabled: boolean): void => {
+      [pdfMode, pdfFormat, pdfScale, pdfQuality].forEach((select) => { if (select) select.disabled = disabled; });
+      if (pdfFileInput) pdfFileInput.disabled = disabled;
+    };
+
+    const clearPdfResults = (): void => {
+      pdfResults.forEach((item) => URL.revokeObjectURL(item.url));
+      pdfResults = [];
+      if (pdfResultsBox) {
+        pdfResultsBox.replaceChildren();
+        pdfResultsBox.hidden = true;
+      }
+      if (pdfZip) pdfZip.hidden = true;
+    };
+
+    const resetPdf = (): void => {
+      pdfJob += 1;
+      pdfLoading += 1;
+      pdfBusy = false;
+      if (pdfFileInput) pdfFileInput.value = '';
+      setPdfControlsDisabled(false);
+      pdfTask?.destroy().catch(() => {});
+      pdfTask = null;
+      pdfDoc = null;
+      pdfFile = null;
+      clearPdfResults();
+      if (pdfConvert) {
+        pdfConvert.disabled = true;
+        pdfConvert.textContent = '转换并下载';
+      }
+      if (pdfDrop) pdfDrop.classList.remove('has-file', 'dragover');
+      if (pdfFileInfo) pdfFileInfo.textContent = PDF_DEFAULT_INFO;
+      const status = root.querySelector<HTMLElement>('[data-pdf-status]');
+      if (status) {
+        status.textContent = PDF_DEFAULT_STATUS;
+        delete status.dataset.state;
+      }
+    };
+
+    const handlePdfFile = async (file: File | null | undefined): Promise<void> => {
+      if (!file) return;
+      pdfJob += 1;
+      pdfBusy = false;
+      clearPdfResults();
+      pdfTask?.destroy().catch(() => {});
+      pdfTask = null;
+      pdfDoc = null;
+      pdfFile = null;
+      if (pdfConvert) {
+        pdfConvert.disabled = true;
+        pdfConvert.textContent = '转换并下载';
+      }
+      if (pdfDrop) pdfDrop.classList.remove('has-file');
+      if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
+        if (pdfFileInfo) pdfFileInfo.textContent = PDF_DEFAULT_INFO;
+        setStatus('[data-pdf-status]', '请选择 PDF 文件（.pdf）', true);
+        return;
+      }
+      if (file.size === 0) {
+        if (pdfFileInfo) pdfFileInfo.textContent = PDF_DEFAULT_INFO;
+        setStatus('[data-pdf-status]', 'PDF 文件为空，无法读取', true);
+        return;
+      }
+      if (file.size > 100 * 1024 * 1024) {
+        if (pdfFileInfo) pdfFileInfo.textContent = PDF_DEFAULT_INFO;
+        setStatus('[data-pdf-status]', '文件超过 100 MB，建议拆分后再转换', true);
+        return;
+      }
+      pdfFile = file;
+      if (pdfDrop) pdfDrop.classList.add('has-file');
+      if (pdfFileInfo) pdfFileInfo.textContent = `${file.name} · ${formatFileSize(file.size)}`;
+      setStatus('[data-pdf-status]', '正在解析 PDF…');
+      const loader = ++pdfLoading;
+      try {
+        const lib = await loadPdfJs();
+        if (loader !== pdfLoading) return;
+        const data = new Uint8Array(await file.arrayBuffer());
+        if (loader !== pdfLoading) return;
+        const task = lib.getDocument({
+          data,
+          cMapUrl: `${pdfAssetBase}cmaps/`,
+          cMapPacked: true,
+          standardFontDataUrl: `${pdfAssetBase}standard_fonts/`,
+          wasmUrl: `${pdfAssetBase}wasm/`,
+          iccUrl: `${pdfAssetBase}iccs/`,
+        });
+        pdfTask = task;
+        const doc = await task.promise;
+        if (loader !== pdfLoading) {
+          task.destroy().catch(() => {});
+          return;
+        }
+        pdfDoc = doc;
+        if (pdfFileInfo) pdfFileInfo.textContent = `${file.name} · ${formatFileSize(file.size)} · 共 ${doc.numPages} 页`;
+        if (pdfConvert) pdfConvert.disabled = false;
+        setStatus('[data-pdf-status]', 'PDF 已就绪，选择输出格式后点击「转换并下载」');
+      } catch (error) {
+        if (loader !== pdfLoading) return;
+        pdfDoc = null;
+        pdfTask = null;
+        pdfFile = null;
+        if (pdfDrop) pdfDrop.classList.remove('has-file');
+        if (pdfFileInfo) pdfFileInfo.textContent = `${file.name} · 无法读取`;
+        const errorName = error instanceof Error ? error.name : '';
+        const message = errorName === 'PasswordException'
+          ? '此 PDF 已加密，需要密码才能打开，暂不支持转换'
+          : errorName === 'InvalidPDFException'
+            ? '无法解析该文件，请确认它是完整、未损坏的 PDF'
+            : `PDF 解析失败：${error instanceof Error ? error.message : '未知错误'}`;
+        setStatus('[data-pdf-status]', message, true);
+      }
+    };
+
+    const appendPdfResult = (result: PdfOutput, width: number, height: number, long = false): void => {
+      if (!pdfResultsBox) return;
+      const card = document.createElement('figure');
+      card.className = long ? 'pdf-result is-long' : 'pdf-result';
+      const preview = document.createElement('img');
+      preview.src = result.url;
+      preview.alt = `${result.label}预览`;
+      preview.loading = 'lazy';
+      const caption = document.createElement('figcaption');
+      const title = document.createElement('strong');
+      title.textContent = result.label;
+      const index = pdfResults.length - 1;
+      const meta = document.createElement('span');
+      meta.textContent = `${width} × ${height} · ${formatFileSize(result.blob.size)}`;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.pdfDownload = String(index);
+      button.textContent = long ? '下载长图' : '下载此页';
+      caption.append(title, meta, button);
+      card.append(preview, caption);
+      pdfResultsBox.append(card);
+      pdfResultsBox.hidden = false;
+    };
+
+    const downloadPdfZip = async (): Promise<boolean> => {
+      if (pdfResults.length === 0) return false;
+      setStatus('[data-pdf-status]', '正在打包 ZIP…');
+      const { default: JSZip } = await import('jszip');
+      const zip = new JSZip();
+      pdfResults.forEach((item) => zip.file(item.name, item.blob));
+      const archive = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+      const format = pdfFormats[pdfFormat?.value ?? 'png'] ?? pdfFormats.png;
+      triggerDownload(archive, `${pdfBaseName()}-${format.ext}.zip`);
+      return true;
+    };
+
+    const convertPdfMerged = async (
+      doc: import('pdfjs-dist').PDFDocumentProxy,
+      format: { mime: string; ext: string },
+      baseScale: number,
+      quality: number,
+      token: number,
+      totalPages: number,
+    ): Promise<{ capped: boolean } | null> => {
+      const maxDimension = 16384;
+      const maxArea = 64 * 1024 * 1024;
+      const pages: import('pdfjs-dist').PDFPageProxy[] = [];
+      const sizes: { width: number; height: number }[] = [];
+      try {
+        setStatus('[data-pdf-status]', `正在读取 ${totalPages} 页尺寸…`);
+        for (let pageNumber = 1; pageNumber <= totalPages; pageNumber += 1) {
+          if (token !== pdfJob) return null;
+          const page = await doc.getPage(pageNumber);
+          pages.push(page);
+          const viewport = page.getViewport({ scale: 1 });
+          sizes.push({ width: viewport.width, height: viewport.height });
+        }
+        const maxWidth = Math.max(...sizes.map((size) => size.width));
+        const totalHeight = sizes.reduce((sum, size) => sum + size.height, 0);
+        const scaleLimit = Math.min(
+          maxDimension / (maxWidth * baseScale),
+          maxDimension / (totalHeight * baseScale),
+          Math.sqrt(maxArea / (maxWidth * totalHeight * baseScale * baseScale)),
+        );
+        const factor = Math.max(0.01, Math.min(1, scaleLimit));
+        const capped = factor < 0.999;
+        const scale = baseScale * factor;
+        const width = Math.max(1, Math.ceil(maxWidth * scale));
+        const height = Math.max(1, Math.ceil(totalHeight * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('当前浏览器无法创建画布');
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, width, height);
+        let offsetY = 0;
+        for (let index = 0; index < pages.length; index += 1) {
+          if (token !== pdfJob) {
+            canvas.width = 0;
+            canvas.height = 0;
+            return null;
+          }
+          setStatus('[data-pdf-status]', `正在合并长图：第 ${index + 1} / ${totalPages} 页…`);
+          const pageCanvas = document.createElement('canvas');
+          const viewport = pages[index].getViewport({ scale });
+          pageCanvas.width = Math.max(1, Math.floor(viewport.width));
+          pageCanvas.height = Math.max(1, Math.floor(viewport.height));
+          const pageContext = pageCanvas.getContext('2d');
+          if (!pageContext) {
+            canvas.width = 0;
+            canvas.height = 0;
+            throw new Error('当前浏览器无法创建画布');
+          }
+          pageContext.fillStyle = '#ffffff';
+          pageContext.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+          await pages[index].render({ canvas: pageCanvas, canvasContext: pageContext, viewport, background: '#ffffff' }).promise;
+          if (token !== pdfJob) {
+            pageCanvas.width = 0;
+            pageCanvas.height = 0;
+            canvas.width = 0;
+            canvas.height = 0;
+            return null;
+          }
+          context.drawImage(pageCanvas, Math.floor((width - pageCanvas.width) / 2), offsetY);
+          offsetY += pageCanvas.height;
+          pageCanvas.width = 0;
+          pageCanvas.height = 0;
+        }
+        const blob = await new Promise<Blob>((resolve, reject) => {
+          canvas.toBlob(
+            (value) => (value ? resolve(value) : reject(new Error('图片编码失败，长图可能过大'))),
+            format.mime,
+            format.mime === 'image/png' ? undefined : quality,
+          );
+        });
+        canvas.width = 0;
+        canvas.height = 0;
+        if (token !== pdfJob) return null;
+        const result: PdfOutput = {
+          name: `${pdfBaseName()}.${format.ext}`,
+          label: totalPages > 1 ? `合并长图（${totalPages} 页）` : '第 1 / 1 页',
+          blob,
+          url: URL.createObjectURL(blob),
+        };
+        pdfResults.push(result);
+        appendPdfResult(result, width, height, totalPages > 1);
+        return { capped };
+      } finally {
+        pages.forEach((page) => page.cleanup());
+      }
+    };
+
+    const convertPdf = async (): Promise<void> => {
+      if (!pdfDoc || !pdfFormat || !pdfScale || !pdfQuality || !pdfFile || pdfBusy) return;
+      const format = pdfFormats[pdfFormat.value] ?? pdfFormats.png;
+      if (format.mime === 'image/webp' && !supportsImageType('image/webp')) {
+        setStatus('[data-pdf-status]', '当前浏览器不支持导出 WebP，请改用 PNG 或 JPG', true);
+        return;
+      }
+      const token = ++pdfJob;
+      const doc = pdfDoc;
+      const totalPages = doc.numPages;
+      const baseScale = Number(pdfScale.value) || 2;
+      const quality = Number(pdfQuality.value) || 0.92;
+      const merged = pdfMode?.value === 'merge';
+      const maxDimension = 16384;
+      let capped = false;
+      pdfBusy = true;
+      setPdfControlsDisabled(true);
+      if (pdfConvert) {
+        pdfConvert.disabled = true;
+        pdfConvert.textContent = merged ? '合并中…' : '转换中…';
+      }
+      clearPdfResults();
+      try {
+        if (merged) {
+          const outcome = await convertPdfMerged(doc, format, baseScale, quality, token, totalPages);
+          if (!outcome || token !== pdfJob) return;
+          const result = pdfResults[0];
+          triggerDownload(result.blob, result.name);
+          const sizeNote = outcome.capped ? '（页数较多，长图尺寸已自动压缩）' : '';
+          const mergedText = totalPages > 1 ? `已合并 ${totalPages} 页，` : '';
+          setStatus('[data-pdf-status]', `转换完成，${mergedText}已开始下载 ${result.name}${sizeNote}`);
+          return;
+        }
+        for (let pageNumber = 1; pageNumber <= totalPages; pageNumber += 1) {
+          if (token !== pdfJob) return;
+          setStatus('[data-pdf-status]', `正在转换第 ${pageNumber} / ${totalPages} 页…`);
+          const page = await doc.getPage(pageNumber);
+          if (token !== pdfJob) {
+            page.cleanup();
+            return;
+          }
+          try {
+            const baseViewport = page.getViewport({ scale: 1 });
+            const longest = Math.max(baseViewport.width, baseViewport.height) * baseScale;
+            const limitFactor = longest > maxDimension ? maxDimension / longest : 1;
+            if (limitFactor < 1) capped = true;
+            const viewport = page.getViewport({ scale: baseScale * limitFactor });
+            const width = Math.max(1, Math.floor(viewport.width));
+            const height = Math.max(1, Math.floor(viewport.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const context = canvas.getContext('2d');
+            if (!context) throw new Error('当前浏览器无法创建画布');
+            context.fillStyle = '#ffffff';
+            context.fillRect(0, 0, width, height);
+            await page.render({ canvas, canvasContext: context, viewport, background: '#ffffff' }).promise;
+            if (token !== pdfJob) {
+              canvas.width = 0;
+              canvas.height = 0;
+              return;
+            }
+            const blob = await new Promise<Blob>((resolve, reject) => {
+              canvas.toBlob(
+                (value) => (value ? resolve(value) : reject(new Error('图片编码失败，页面可能过大'))),
+                format.mime,
+                format.mime === 'image/png' ? undefined : quality,
+              );
+            });
+            canvas.width = 0;
+            canvas.height = 0;
+            if (token !== pdfJob) return;
+            const digits = String(totalPages).length;
+            const name = totalPages === 1
+              ? `${pdfBaseName()}.${format.ext}`
+              : `${pdfBaseName()}-p${String(pageNumber).padStart(digits, '0')}.${format.ext}`;
+            const result: PdfOutput = {
+              name,
+              label: totalPages === 1 ? '第 1 / 1 页' : `第 ${pageNumber} / ${totalPages} 页`,
+              blob,
+              url: URL.createObjectURL(blob),
+            };
+            pdfResults.push(result);
+            appendPdfResult(result, width, height);
+            if (pdfZip) pdfZip.hidden = false;
+          } finally {
+            page.cleanup();
+          }
+        }
+        if (token !== pdfJob) return;
+        setStatus('[data-pdf-status]', '正在生成下载文件…');
+        const sizeNote = capped ? '（部分页面尺寸已限制在 16384px 内）' : '';
+        if (pdfResults.length === 1) {
+          triggerDownload(pdfResults[0].blob, pdfResults[0].name);
+          setStatus('[data-pdf-status]', `转换完成，已开始下载 ${pdfResults[0].name}${sizeNote}`);
+        } else {
+          let zipped = false;
+          try { zipped = await downloadPdfZip(); } catch { zipped = false; }
+          if (token !== pdfJob) return;
+          if (zipped) setStatus('[data-pdf-status]', `转换完成，共 ${totalPages} 页，已开始下载 ZIP${sizeNote}`);
+          else setStatus('[data-pdf-status]', '图片已生成，但 ZIP 打包失败，请逐页点击「下载此页」', true);
+        }
+      } catch (error) {
+        if (token !== pdfJob) return;
+        setStatus('[data-pdf-status]', `转换失败：${error instanceof Error ? error.message : '未知错误'}`, true);
+      } finally {
+        if (token === pdfJob) {
+          pdfBusy = false;
+          setPdfControlsDisabled(false);
+          if (pdfConvert) {
+            pdfConvert.textContent = '转换并下载';
+            pdfConvert.disabled = !pdfDoc;
+          }
+        }
+      }
+    };
+
+    pdfFileInput?.addEventListener('change', () => {
+      const file = pdfFileInput.files?.[0];
+      pdfFileInput.value = '';
+      void handlePdfFile(file);
+    });
+    if (pdfDrop) {
+      pdfDrop.addEventListener('dragover', (event) => {
+        event.preventDefault();
+        if (!pdfBusy) pdfDrop.classList.add('dragover');
+      });
+      pdfDrop.addEventListener('dragleave', () => pdfDrop.classList.remove('dragover'));
+      pdfDrop.addEventListener('drop', (event) => {
+        event.preventDefault();
+        pdfDrop.classList.remove('dragover');
+        if (pdfBusy) return;
+        void handlePdfFile(event.dataTransfer?.files?.[0]);
+      });
+    }
+    const handlePdfOptionChange = (): void => {
+      if (pdfBusy) return;
+      clearPdfResults();
+      if (pdfDoc) setStatus('[data-pdf-status]', '设置已更新，点击「转换并下载」重新生成图片');
+    };
+    [pdfMode, pdfFormat, pdfScale, pdfQuality].forEach((select) => select?.addEventListener('change', handlePdfOptionChange));
+    pdfConvert?.addEventListener('click', () => { void convertPdf(); });
+    pdfReset?.addEventListener('click', resetPdf);
+    pdfZip?.addEventListener('click', async () => {
+      if (pdfBusy || pdfResults.length === 0) return;
+      pdfBusy = true;
+      pdfZip.disabled = true;
+      try {
+        const ok = await downloadPdfZip();
+        if (ok) setStatus('[data-pdf-status]', `已开始下载 ZIP（共 ${pdfResults.length} 页）`);
+      } catch (error) {
+        setStatus('[data-pdf-status]', `ZIP 打包失败：${error instanceof Error ? error.message : '未知错误'}`, true);
+      } finally {
+        pdfBusy = false;
+        pdfZip.disabled = false;
+      }
+    });
+    pdfResultsBox?.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLButtonElement)) return;
+      const index = Number(target.dataset.pdfDownload);
+      if (!Number.isInteger(index)) return;
+      const item = pdfResults[index];
+      if (!item) return;
+      triggerDownload(item.blob, item.name);
+      setStatus('[data-pdf-status]', `已开始下载 ${item.name}`);
+    });
   }
 </script>
 
@@ -1254,6 +1764,24 @@ const categories = ['全部', ...new Set(tools.map((tool) => tool.category))];
   .http-response-summary span { color: var(--color-muted); font-size: 0.72rem; }
   .http-response-summary strong { overflow-wrap: anywhere; margin-top: 0.3rem; color: var(--color-accent); font-family: var(--font-mono); }
   .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+  .pdf-drop { position: relative; border: 0.0625rem dashed var(--color-border); border-radius: var(--radius); background: var(--color-code); transition: border-color 150ms var(--ease-out), background 150ms var(--ease-out); }
+  .pdf-drop:hover, .pdf-drop.dragover, .pdf-drop:focus-within { border-color: var(--color-accent); background: var(--color-surface-hover); }
+  .pdf-drop.has-file { border-style: solid; }
+  .pdf-drop input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .pdf-drop input:disabled { cursor: not-allowed; }
+  .pdf-drop label { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; min-height: 8rem; margin: 0; padding: 1.25rem; text-align: center; pointer-events: none; }
+  .pdf-drop strong { color: var(--color-accent); font-size: 0.95rem; }
+  .pdf-drop span { color: var(--color-muted); font-size: 0.8rem; overflow-wrap: anywhere; }
+  .pdf-options { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1rem; }
+  .pdf-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.75rem; margin-top: 1rem; }
+  :global(.pdf-result) { margin: 0; overflow: hidden; border: 0.0625rem solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-code); }
+  :global(.pdf-result img) { width: 100%; aspect-ratio: 3 / 4; object-fit: contain; background: #ffffff; }
+  :global(.pdf-result.is-long img) { object-fit: cover; object-position: top; }
+  :global(.pdf-result figcaption) { display: grid; gap: 0.3rem; padding: 0.65rem; }
+  :global(.pdf-result strong) { font-size: 0.82rem; }
+  :global(.pdf-result figcaption span) { color: var(--color-muted); font-family: var(--font-mono); font-size: 0.7rem; }
+  :global(.pdf-result button) { min-height: 2.25rem; padding: 0.35rem 0.6rem; border: 0.0625rem solid var(--color-border); border-radius: var(--radius-sm); background: transparent; color: var(--color-text); cursor: pointer; font-size: 0.78rem; }
+  :global(.pdf-result button:hover) { border-color: var(--color-accent); background: var(--color-surface-hover); }
   .actions button:disabled { cursor: not-allowed; opacity: 0.5; }
   .status { min-height: 1.5rem; margin: 0.8rem 0 0; color: var(--color-muted); font-size: 0.8rem; }
   .status[data-state='success'] { color: var(--color-success); }
